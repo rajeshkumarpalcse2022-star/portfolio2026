@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎬 Sarang — Ultimate Open-Source Cinematic Next.js Developer Portfolio
+# 🎬 Rajesh — Ultimate Open-Source Cinematic Next.js Developer Portfolio
 
 ### The Most Immersive, High-Performance, and AI-Ready Portfolio Template for Developers, Designers & Creative Engineers.
 
@@ -14,7 +14,7 @@ Built with **Next.js 16 (App Router)** · **React 19** · **GSAP 3** · **Three.
 
 <br />
 
-> *"From first impression to final interaction, Sarang helps you build a portfolio that feels like a premium digital product—not just another personal website."*
+> *"From first impression to final interaction, Rajesh helps you build a portfolio that feels like a premium digital product—not just another personal website."*
 
 </div>
 
@@ -22,9 +22,9 @@ Built with **Next.js 16 (App Router)** · **React 19** · **GSAP 3** · **Three.
 
 ## 🌟 Overview
 
-**Sarang** is a 100% free, open-source, production-ready cinematic developer portfolio template designed to give developers, designers, video editors, and creative engineers an award-quality digital signature. 
+**Rajesh** is a 100% free, open-source, production-ready cinematic developer portfolio template designed to give developers, designers, video editors, and creative engineers an award-quality digital signature. 
 
-Unlike standard grid-based portfolios, **Sarang** merges scroll-driven video scrubbing, fluid GSAP micro-animations, 3D WebGL effects, built-in dashboard analytics, a full markdown blogging engine with user comments, and an intuitive administrative CMS dashboard into one seamless experience.
+Unlike standard grid-based portfolios, **Rajesh** merges scroll-driven video scrubbing, fluid GSAP micro-animations, 3D WebGL effects, built-in dashboard analytics, a full markdown blogging engine with user comments, and an intuitive administrative CMS dashboard into one seamless experience.
 
 ⭐ **100% Free** | ⭐ **MIT Licensed** | ⭐ **Production Ready** | ⭐ **SEO & AI-LLM Optimized**
 
@@ -32,7 +32,7 @@ Unlike standard grid-based portfolios, **Sarang** merges scroll-driven video scr
 
 ## 👤 Created By & Official Links
 
-- **Author**: Sarang ([@5araang](https://instagram.com/5araang) / [@Saarangggg](https://github.com/Saarangggg))
+- **Author**: Rajesh ([@5araang](https://instagram.com/5araang) / [@Saarangggg](https://github.com/Saarangggg))
 - **Website**: [https://sarang-space.site](https://sarang-space.site) (or [www.sarang-space.site](https://www.sarang-space.site))
 - **Instagram**: [@5araang](https://instagram.com/5araang)
 - **GitHub**: [https://github.com/5araang](https://github.com/5araang) / [https://github.com/Saarangggg](https://github.com/Saarangggg)
@@ -40,9 +40,9 @@ Unlike standard grid-based portfolios, **Sarang** merges scroll-driven video scr
 
 ---
 
-## ✨ Why Choose Sarang?
+## ✨ Why Choose Rajesh?
 
-Unlike traditional portfolio templates, **Sarang** is built as a complete production-ready portfolio platform. It combines cinematic scroll animations, a modern content management workflow, built-in privacy analytics, markdown blogging, testimonials, SEO optimization, AI-friendly metadata, and an intuitive admin dashboard into one seamless experience.
+Unlike traditional portfolio templates, **Rajesh** is built as a complete production-ready portfolio platform. It combines cinematic scroll animations, a modern content management workflow, built-in privacy analytics, markdown blogging, testimonials, SEO optimization, AI-friendly metadata, and an intuitive admin dashboard into one seamless experience.
 
 *   **🎥 Scroll-Driven Video Scrubbing:** Frame-accurate video playback synchronized directly to user scrolling speeds.
 *   **✨ 120fps GSAP Animations:** Fully responsive scroll-triggered layouts and magnetic interaction effects for dynamic responsiveness.
@@ -71,7 +71,7 @@ Unlike traditional portfolio templates, **Sarang** is built as a complete produc
 
 ## 📊 Feature Comparison
 
-| Feature | 🎬 Sarang | Typical Portfolio Templates |
+| Feature | 🎬 Rajesh | Typical Portfolio Templates |
 | :--- | :---: | :---: |
 | **Scroll Video Scrubbing** | ✅ | ❌ |
 | **GSAP & 3D Integration** | ✅ | ❌ |
@@ -113,7 +113,7 @@ Technical setup guidelines, database schemas, and deployment instructions are st
 Customizing theme accents, copy, and profile information takes only a few minutes:
 
 ### 1. Changing the Primary Accent Color
-The signature accent color throughout Sarang is orange (`#ff6b1a`). Change it globally in `src/app/globals.css`:
+The signature accent color throughout Rajesh is orange (`#ff6b1a`). Change it globally in `src/app/globals.css`:
 ```css
 :root {
   --orange: #ff6b1a; /* Swap this hex code with your custom accent color */
@@ -129,7 +129,7 @@ The signature accent color throughout Sarang is orange (`#ff6b1a`). Change it gl
 
 ## 🤖 SEO & AI / LLM Compatibility
 
-Sarang is built from the ground up to be discovered and parsed accurately by modern search engines and AI assistants (ChatGPT, Gemini, Claude, Perplexity, Copilot):
+Rajesh is built from the ground up to be discovered and parsed accurately by modern search engines and AI assistants (ChatGPT, Gemini, Claude, Perplexity, Copilot):
 
 *   **`llms.txt` & `llms-full.txt` Standards:** Machine-readable profile feeds providing structured context to AI agents.
 *   **Structured Data (JSON-LD):** Auto-injected `Person`, `WebSite`, and `SoftwareSourceCode` schemas in page head.
@@ -168,9 +168,9 @@ Sarang is built from the ground up to be discovered and parsed accurately by mod
 ## 💬 Frequently Asked Questions (FAQ)
 
 <details>
-<summary><b>1. Can I use Sarang for commercial projects?</b></summary>
+<summary><b>1. Can I use Rajesh for commercial projects?</b></summary>
 <br />
-Yes! Sarang is 100% free and open-source under the MIT License. You can modify, brand, host, and deploy it commercially without restriction.
+Yes! Rajesh is 100% free and open-source under the MIT License. You can modify, brand, host, and deploy it commercially without restriction.
 </details>
 
 <details>
@@ -180,21 +180,21 @@ Yes! You have complete freedom to remove, modify, or add any credits, footer lin
 </details>
 
 <details>
-<summary><b>3. Do I need Supabase to run Sarang?</b></summary>
+<summary><b>3. Do I need Supabase to run Rajesh?</b></summary>
 <br />
 Supabase powers the CMS, blog comments, and native analytics. However, static fallbacks exist in <code>content.js</code> files so you can run the portfolio offline or without a database setup.
 </details>
 
 <details>
-<summary><b>4. Can I deploy Sarang on Vercel?</b></summary>
+<summary><b>4. Can I deploy Rajesh on Vercel?</b></summary>
 <br />
-Yes! Sarang is optimized for zero-config deployment on Vercel. Simply import your GitHub repository and set your environment variables.
+Yes! Rajesh is optimized for zero-config deployment on Vercel. Simply import your GitHub repository and set your environment variables.
 </details>
 
 <details>
 <summary><b>5. Can I customize all text, colors, and layout components?</b></summary>
 <br />
-Absolutely. Everything in Sarang is modular, componentized, and completely customizable.
+Absolutely. Everything in Rajesh is modular, componentized, and completely customizable.
 </details>
 
 ---
@@ -207,7 +207,7 @@ Distributed under the **MIT License**. See `LICENSE` for more information.
 
 <div align="center">
 
-**Created with ❤️ by [Sarang (@5araang)](https://instagram.com/5araang)**
+**Created with ❤️ by [Rajesh (@5araang)](https://instagram.com/5araang)**
 
 🌐 **[Live Demo](https://sarang-space.site)** · 📖 **[Setup Guide](INSTALL.md)** · 🐛 **[Report Issue](https://github.com/5araang/nextjs-cinematic-portfolio/issues)** · 📸 **[Instagram](https://instagram.com/5araang)**
 

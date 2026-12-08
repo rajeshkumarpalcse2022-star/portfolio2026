@@ -1,9 +1,12 @@
 import mongoose from 'mongoose';
 
-const schema = new mongoose.Schema({
-  query:        { type: String, required: true, unique: true },
-  count:        { type: Number, default: 1 },
-  lastSearched: { type: Date, default: Date.now },
-});
+const SearchSchema = new mongoose.Schema(
+  {
+    query: { type: String, required: true, unique: true, trim: true },
+    count: { type: Number, default: 1 },
+    lastSearched: { type: Date, default: Date.now },
+  },
+  { timestamps: true }
+);
 
-export default mongoose.models.Search || mongoose.model('Search', schema);
+export default mongoose.models.Search || mongoose.model('Search', SearchSchema);

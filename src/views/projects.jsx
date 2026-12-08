@@ -268,8 +268,8 @@ export default function ProjectsPage() {
             return cat || "Website";
           };
           const mapped = data.map((p) => ({
-            id: p.id,
-            image: p.image_url || `https://picsum.photos/seed/${p.id}/800/600?grayscale`,
+            id: p._id || p.id,
+            image: p.image_url || `https://picsum.photos/seed/${p._id || p.id}/800/600?grayscale`,
             text: p.title,
             category: normalizeCategory(p.category),
             description: p.description,

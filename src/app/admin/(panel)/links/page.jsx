@@ -16,6 +16,7 @@ export default function LinksPage() {
   const [links, setLinks]   = useState({});
   const [saving, setSaving] = useState({});
   const [saved, setSaved]   = useState({});
+  const [error, setError]   = useState('');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -28,28 +29,42 @@ export default function LinksPage() {
       .catch(() => setLoading(false));
   }, []);
 
-  const handleSave = async (key) => {
-    setSaving(s => ({ ...s, [key]: true }));
-    await fetch('/api/settings', {
+  const persist = async () => {
+    const res = await fetch('/api/settings', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ key: 'social_links', value: links }),
     });
-    setSaving(s => ({ ...s, [key]: false }));
-    setSaved(s => ({ ...s, [key]: true }));
-    setTimeout(() => setSaved(s => ({ ...s, [key]: false })), 2000);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Failed to save links');
+  };
+
+  const handleSave = async (key) => {
+    setError('');
+    setSaving(s => ({ ...s, [key]: true }));
+    try {
+      await persist();
+      setSaved(s => ({ ...s, [key]: true }));
+      setTimeout(() => setSaved(s => ({ ...s, [key]: false })), 2000);
+    } catch (err) {
+      setError(err.message || 'Failed to save links');
+    } finally {
+      setSaving(s => ({ ...s, [key]: false }));
+    }
   };
 
   const handleSaveAll = async () => {
+    setError('');
     setSaving({ _all: true });
-    await fetch('/api/settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: 'social_links', value: links }),
-    });
-    setSaving({});
-    setSaved({ _all: true });
-    setTimeout(() => setSaved({}), 2000);
+    try {
+      await persist();
+      setSaved({ _all: true });
+      setTimeout(() => setSaved({}), 2000);
+    } catch (err) {
+      setError(err.message || 'Failed to save links');
+    } finally {
+      setSaving({});
+    }
   };
 
   return (
@@ -59,6 +74,12 @@ export default function LinksPage() {
         <h1 className="text-white font-black text-3xl tracking-tight mb-1">Social Links</h1>
         <p className="text-white/30 text-sm">Manage your social media and contact links. Changes reflect site-wide instantly.</p>
       </div>
+
+      {error && (
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-xl px-4 py-3 mb-6">
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="space-y-3">

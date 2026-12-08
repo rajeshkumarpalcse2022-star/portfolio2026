@@ -105,6 +105,7 @@ export default function AdminDashboard() {
   const [lastUpdated, setLastUpdated] = useState(null);
   const [comingSoon, setComingSoon] = useState(false);
   const [csToggling, setCsToggling] = useState(false);
+  const [csError, setCsError] = useState('');
   
   const currentYear = new Date().getFullYear();
   const [filterMonth, setFilterMonth] = useState('');
@@ -126,7 +127,12 @@ export default function AdminDashboard() {
       setRefreshing(false);
       return;
     }
-    if (r.status === 401) { router.push('/admin/login'); return; }
+    if (r.status === 401) {
+      setLoading(false);
+      setRefreshing(false);
+      router.push('/admin/login');
+      return;
+    }
     if (r.ok) {
       const data = await r.json().catch(() => null);
       if (data) { setStats(data); setLastUpdated(new Date()); }
@@ -152,14 +158,25 @@ export default function AdminDashboard() {
 
   const toggleComingSoon = async () => {
     setCsToggling(true);
+    setCsError('');
     const next = !comingSoon;
-    await fetch('/api/settings', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ key: 'coming_soon', value: next }),
-    });
-    setComingSoon(next);
-    setCsToggling(false);
+    try {
+      const res = await fetch('/api/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'coming_soon', value: next }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setCsError(data.error || 'Failed to save');
+        return;
+      }
+      setComingSoon(next);
+    } catch {
+      setCsError('Network error — check your connection.');
+    } finally {
+      setCsToggling(false);
+    }
   };
 
   if (loading) return <LoadingState />;
@@ -219,6 +236,7 @@ export default function AdminDashboard() {
         <div>
           <p className="text-white text-sm font-semibold">Coming Soon Mode</p>
           <p className="text-white/30 text-xs mt-0.5">When on, all visitors see the coming soon page.</p>
+          {csError && <p className="text-red-400 text-xs mt-1">{csError}</p>}
         </div>
         <button
           onClick={toggleComingSoon}
@@ -415,7 +433,7 @@ export default function AdminDashboard() {
           {s.recentVisits?.map((v, i) => {
             const src  = parseSourceClient(v.referrer);
             const meta = sourceMeta(src);
-            const device = getDeviceType(v.useragent || v.user_agent);
+            const device = getDeviceType(v.userAgent || v.useragent || v.user_agent);
             const loc = v.city
               ? `${v.city}, ${v.country}`
               : v.country || null;
@@ -463,7 +481,7 @@ export default function AdminDashboard() {
                   flag = '💻 ';
                 }
                 const loc    = v.city ? `${flag}${v.city}, ${v.country}` : (v.country ? `${flag}${v.country}` : '—');
-                const device = getDeviceType(v.useragent || v.user_agent);
+                const device = getDeviceType(v.userAgent || v.useragent || v.user_agent);
                 return (
                   <tr key={i} className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors">
                     <td className="py-2.5 text-white/30 text-xs whitespace-nowrap pr-4">

@@ -1,4 +1,4 @@
-const crypto = require('crypto');
+import crypto from 'crypto';
 
 /**
  * Generates a secure random 32-character hex string for JWT_SECRET.

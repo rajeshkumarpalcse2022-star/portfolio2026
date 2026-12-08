@@ -1,40 +1,44 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
-import { supabase } from '@/lib/supabase';
-
-async function isAdmin() {
-  const store = await cookies();
-  const token = store.get('admin_token')?.value;
-  if (!token) return false;
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    await jwtVerify(token, secret);
-    return true;
-  } catch {
-    return false;
-  }
-}
+import connectDB from '@/lib/mongodb';
+import Review from '@/lib/models/Review';
+import { isAdmin } from '@/lib/auth';
+import { errorResponse } from '@/lib/apiError';
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const admin = await isAdmin();
-  
-  let query = supabase.from('reviews').select('*').order('created_at', { ascending: false });
-  if (!(searchParams.get('all') === 'true' && admin)) {
-    query = query.eq('approved', true);
-  }
-  
-  const { data: reviews } = await query;
-  const mappedReviews = (reviews || []).map(r => ({ ...r, _id: r.id, createdAt: r.created_at }));
-  return NextResponse.json(mappedReviews);
+  const showAll = searchParams.get('all') === 'true' && admin;
+
+  await connectDB();
+  const filter = showAll ? {} : { approved: true };
+  const reviews = await Review.find(filter).sort({ createdAt: -1 }).lean();
+  return NextResponse.json(reviews);
 }
 
 export async function POST(request) {
-  if (!(await isAdmin())) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  try {
+    const body = await request.json();
+    const admin = await isAdmin();
+    await connectDB();
+
+    if (admin) {
+      const review = await Review.create(body);
+      return NextResponse.json(review, { status: 201 });
+    }
+
+    // public submission — goes to admin as pending (approved: false)
+    const author = String(body.author || '').trim();
+    const content = String(body.content || '').trim();
+    const rating = Math.min(5, Math.max(1, Number(body.rating) || 5));
+    if (!author || !content) {
+      return NextResponse.json({ error: 'Name and review are required' }, { status: 400 });
+    }
+    if (author.length > 100 || content.length > 1000) {
+      return NextResponse.json({ error: 'Name or review is too long' }, { status: 400 });
+    }
+    const review = await Review.create({ author, content, rating, approved: false });
+    return NextResponse.json({ ok: true, pending: true, id: review._id }, { status: 201 });
+  } catch (err) {
+    return errorResponse(err, 'Failed to save review');
   }
-  const body = await request.json();
-  const { data: review } = await supabase.from('reviews').insert([body]).select().single();
-  return NextResponse.json({ ...review, _id: review.id, createdAt: review.created_at }, { status: 201 });
 }

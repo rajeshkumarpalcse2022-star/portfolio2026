@@ -20,7 +20,6 @@ export async function middleware(request) {
   }
 
   // ── Coming soon gate ─────────────────────────────────────────────────────────
-  // Skip: /coming-soon itself, /api/*, /_next/*, static files, and ALL bots/crawlers
   const ua = (request.headers.get('user-agent') || '').toLowerCase();
   const isBot =
     /bot|crawl|spider|slurp|googlebot|bingbot|yandex|baidu|duckduck|facebookexternalhit|twitterbot|linkedinbot|embedly|quora|pinterest|redditbot|applebot|gptbot|chatgpt-user|google-extended|anthropic|claudebot|perplexitybot|bytespider|ccbot|cohere-ai|ia_archiver|semrush|ahrefsbot|dotbot|rogerbot|seznambot|sogou|exabot|petalbot|mj12bot/i.test(ua);
@@ -33,28 +32,21 @@ export async function middleware(request) {
     pathname.includes('.');
 
   if (!skip) {
-    // Check bypass cookie first (avoids hitting DB on every request)
     const bypass = request.cookies.get('cs_bypass')?.value;
     const csPass = process.env.COMING_SOON_PASSWORD;
     if (!csPass || bypass !== csPass) {
-      // Hit Supabase REST directly (edge-compatible, no SDK needed)
       try {
+        // Internal API call → hits MongoDB via settings route
         const res = await fetch(
-          `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/settings?key=eq.coming_soon&select=value`,
-          {
-            headers: {
-              apikey: process.env.SUPABASE_SERVICE_ROLE_KEY,
-              Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY}`,
-            },
-            cache: 'no-store',
-          }
+          `${request.nextUrl.origin}/api/settings?key=coming_soon`,
+          { cache: 'no-store' }
         );
-        const [row] = await res.json();
+        const row = await res.json();
         if (row?.value === true) {
           return NextResponse.redirect(new URL('/coming-soon', request.url));
         }
       } catch {
-        // If Supabase unreachable, don't block the site
+        // If DB unreachable, don't block the site
       }
     }
   }

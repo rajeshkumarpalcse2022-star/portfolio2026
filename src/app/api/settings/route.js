@@ -1,38 +1,34 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
-import { supabase } from '@/lib/supabase';
-
-async function isAdmin() {
-  const store = await cookies();
-  const token = store.get('admin_token')?.value;
-  if (!token) return false;
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    await jwtVerify(token, secret);
-    return true;
-  } catch { return false; }
-}
+import connectDB from '@/lib/mongodb';
+import Setting from '@/lib/models/Setting';
+import { isAdmin } from '@/lib/auth';
+import { errorResponse } from '@/lib/apiError';
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
   const key = searchParams.get('key');
-  let query = supabase.from('settings').select('*');
-  if (key) query = query.eq('key', key).single();
-  const { data } = await query;
-  return NextResponse.json(data || null);
+  await connectDB();
+  if (key) {
+    const row = await Setting.findOne({ key }).lean();
+    return NextResponse.json(row || null);
+  }
+  const rows = await Setting.find().lean();
+  return NextResponse.json(rows);
 }
 
 export async function PATCH(request) {
-  if (!(await isAdmin())) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  try {
+    const { key, value } = await request.json();
+    if (!key) return NextResponse.json({ error: 'Missing key' }, { status: 400 });
+    await connectDB();
+    const row = await Setting.findOneAndUpdate(
+      { key },
+      { key, value },
+      { new: true, upsert: true, runValidators: true }
+    ).lean();
+    return NextResponse.json(row);
+  } catch (err) {
+    return errorResponse(err, 'Failed to save setting');
   }
-  const { key, value } = await request.json();
-  const { data, error } = await supabase
-    .from('settings')
-    .upsert({ key, value }, { onConflict: 'key' })
-    .select()
-    .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-  return NextResponse.json(data);
 }

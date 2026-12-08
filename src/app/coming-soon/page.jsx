@@ -2,7 +2,6 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import Cursor from "@/components/Cursor";
 
 const Dither = dynamic(() => import("@/components/Dither"), { ssr: false });
 
@@ -53,9 +52,6 @@ export default function ComingSoonPage() {
   return (
     <div className="relative w-full min-h-screen overflow-hidden bg-[#080808]">
 
-      {/* Custom cursor */}
-      <Cursor />
-
       {/* Dither background */}
       <div className="absolute inset-0 z-0">
         <Dither
@@ -78,7 +74,7 @@ export default function ComingSoonPage() {
 
         {/* Name label */}
         <p className="text-[9px] md:text-[10px] text-[#ff6b1a] tracking-[0.6em] uppercase font-bold mb-6 md:mb-10">
-          Sarang
+          Rajesh
         </p>
 
         {/* Heading */}

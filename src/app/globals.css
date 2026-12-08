@@ -11,14 +11,6 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-/* Hide native cursor only on real pointer (mouse) devices, not touch */
-@media (pointer: fine) {
-  * { cursor: none !important; }
-  .admin-cursor, .admin-cursor * { cursor: default !important; }
-  .admin-cursor a, .admin-cursor button, .admin-cursor input, .admin-cursor select, .admin-cursor textarea { cursor: pointer !important; }
-  .admin-cursor input[type="text"], .admin-cursor input[type="password"], .admin-cursor textarea { cursor: text !important; }
-}
-
 html, body {
   margin: 0;
   padding: 0;
@@ -61,6 +53,172 @@ html::-webkit-scrollbar { display: none; }
   color: transparent;
   -webkit-text-stroke: 1.2px #ff6b1a;
   letter-spacing: -0.01em;
+}
+
+/* ── Trusted By — infinite brand marquee ────────────────────── */
+.tb-marquee-wrap {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 6%, black 94%, transparent 100%);
+}
+.tb-marquee {
+  display: flex;
+  width: max-content;
+  animation: tb-marquee 40s linear infinite;
+}
+.tb-track {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: clamp(3rem, 7vw, 6.5rem);
+}
+.tb-item {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--tb-row, 64px);
+  min-width: clamp(5.5rem, 12vw, 9rem);
+  padding: 0 clamp(0.5rem, 1vw, 1rem);
+}
+.tb-logo {
+  max-height: var(--tb-h, 40px);
+  max-width: clamp(5.5rem, 12vw, 9rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  opacity: 0.85;
+  transition: opacity 0.4s ease;
+}
+.tb-item:hover .tb-logo,
+.tb-logo:hover {
+  opacity: 1;
+}
+/* same gap as .tb-track so the loop seam is invisible */
+.tb-track + .tb-track {
+  margin-left: clamp(3rem, 7vw, 6.5rem);
+}
+
+@media (max-width: 767px) {
+  .tb-track { gap: 2.5rem; }
+  .tb-track + .tb-track { margin-left: 2.5rem; }
+  .tb-item {
+    height: calc(var(--tb-row, 64px) * 0.85);
+    min-width: 5rem;
+    padding: 0 0.35rem;
+  }
+  .tb-logo {
+    max-height: calc(var(--tb-h, 40px) * 0.8);
+    max-width: 5rem;
+  }
+}
+
+@keyframes tb-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Floating Review pill — slow router-style entrance ───────── */
+@keyframes reviewPillIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.92); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* router-signal ping — expanding ring from the star */
+@keyframes reviewPing {
+  0%   { transform: scale(1); opacity: 0.65; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.review-pill {
+  animation: reviewPillIn 1.1s cubic-bezier(0.16, 1, 0.3, 1) 1.4s both;
+}
+.review-signal {
+  animation: reviewPing 2.4s cubic-bezier(0, 0, 0.2, 1) 2.6s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .review-pill, .review-signal { animation: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-marquee { animation: none; }
+}
+
+/* ── Testimonials — infinite review-card marquee ─────────────── */
+.tm-marquee-wrap {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 5%, black 95%, transparent 100%);
+}
+.tm-marquee {
+  display: flex;
+  width: max-content;
+  animation: tm-marquee 55s linear infinite;
+}
+.tm-marquee:hover {
+  animation-play-state: paused;
+}
+.tm-track {
+  display: flex;
+  flex: none;
+  gap: 1.5rem;
+}
+/* same gap as .tm-track so the loop seam is invisible */
+.tm-track + .tm-track {
+  margin-left: 1.5rem;
+}
+.tm-card {
+  flex: none;
+  width: min(85vw, 430px);
+  transition: border-color 0.4s ease, transform 0.4s ease;
+}
+.tm-card:hover {
+  border-color: rgba(255, 107, 26, 0.35);
+  transform: translateY(-4px);
+}
+
+@keyframes tm-marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to   { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-marquee { animation: none; }
+}
+
+/* ── Services — alternating rows, active row lights up ──────── */
+.svc-num {
+  flex: none;
+  font-size: clamp(0.95rem, 1.4vw, 1.35rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  padding-bottom: 0.3em;
+  color: rgba(255, 255, 255, 0.3);
+  transition: color 0.4s ease;
+}
+.svc-title {
+  color: rgba(255, 255, 255, 0.42);
+  transition: color 0.5s ease;
+}
+.svc-row {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+  transition: border-bottom-color 0.45s ease;
+}
+.svc-row:hover,
+.svc-row.svc-active {
+  border-bottom-color: var(--orange);
+}
+.svc-active .svc-num,
+.svc-row:hover .svc-num {
+  color: var(--orange);
+}
+.svc-active .svc-title,
+.svc-row:hover .svc-title {
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .glass-cursor--hover {
@@ -236,5 +394,22 @@ html::-webkit-scrollbar { display: none; }
   .admin-main {
     margin-left: 0 !important;
     padding-top: 80px !important;
+  }
+}
+
+/* ── Agreement print / Save as PDF ───────────────────────────── */
+@media print {
+  body * { visibility: hidden !important; }
+  .print-doc, .print-doc * { visibility: visible !important; }
+  .print-doc {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
   }
 }

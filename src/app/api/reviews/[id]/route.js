@@ -1,30 +1,31 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
-import { supabase } from '@/lib/supabase';
-
-async function isAdmin() {
-  const store = await cookies();
-  const token = store.get('admin_token')?.value;
-  if (!token) return false;
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    await jwtVerify(token, secret);
-    return true;
-  } catch {
-    return false;
-  }
-}
+import connectDB from '@/lib/mongodb';
+import Review from '@/lib/models/Review';
+import { isAdmin } from '@/lib/auth';
+import { errorResponse } from '@/lib/apiError';
 
 export async function PATCH(request, { params }) {
   if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  const body = await request.json();
-  const { data: review } = await supabase.from('reviews').update(body).eq('id', params.id).select().single();
-  return NextResponse.json(review);
+  try {
+    const { id } = await params;
+    const body = await request.json();
+    await connectDB();
+    const review = await Review.findByIdAndUpdate(id, body, { new: true, runValidators: true }).lean();
+    if (!review) return NextResponse.json({ error: 'Not found' }, { status: 404 });
+    return NextResponse.json(review);
+  } catch (err) {
+    return errorResponse(err, 'Failed to update review');
+  }
 }
 
 export async function DELETE(_, { params }) {
   if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  await supabase.from('reviews').delete().eq('id', params.id);
-  return NextResponse.json({ success: true });
+  try {
+    const { id } = await params;
+    await connectDB();
+    await Review.findByIdAndDelete(id);
+    return NextResponse.json({ success: true });
+  } catch (err) {
+    return errorResponse(err, 'Failed to delete review');
+  }
 }

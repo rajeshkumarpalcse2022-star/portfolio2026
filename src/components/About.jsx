@@ -1,21 +1,60 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Image from "next/image";
-import BlurText from "./BlurText";
-import { SECTION, HEADING, BIO, RESUME_URL, TECH, CREATIVE, EXPERIENCE } from "@/app/about/content";
+import RichText from "./RichText";
+import TechCloud from "./TechCloud";
+import { SECTION, HEADING, ABOUT_HOME, RESUME_URL, TECH, EXPERIENCE } from "@/app/about/content";
+import { getIcon } from "@/lib/iconMap";
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function About({ standalone = false }) {
   const ref = useRef(null);
+  const [about, setAbout] = useState(null);
+
+  useEffect(() => {
+    fetch("/api/about")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && d.blocks?.length) setAbout(d); })
+      .catch(() => {});
+  }, []);
+
+  const blocks = about?.blocks?.length
+    ? about.blocks
+        .filter((b) => b.home !== false)
+        .map((b) =>
+          b.type === "sub" || b.sub
+            ? { sub: b.content || b.sub }
+            : b.cloud
+            ? { cloud: true }
+            : { text: b.content || b.text || "" }
+        )
+    : ABOUT_HOME;
+
+  const heading = about?.heading?.line1
+    ? about.heading
+    : HEADING;
+
+  const resumeUrl = about?.resume_url || RESUME_URL;
+
+  const techList = about?.tech?.length
+    ? about.tech.map((t) => {
+        const Icon = getIcon(t.icon);
+        return { name: t.name, icon: Icon || (() => null) };
+      })
+    : TECH;
+
+  const expList = about?.experience?.length
+    ? about.experience.map((e) => ({ role: e.role, period: e.period }))
+    : EXPERIENCE;
 
   useEffect(() => {
     const ctx = gsap.context(() => {
       if (standalone) {
         gsap.from(".about-label", { y: 25, opacity: 0, duration: 0.6, delay: 0.4 });
         gsap.from(".about-h", { y: 70, opacity: 0, duration: 0.9, ease: "power4.out", delay: 0.6 });
+        gsap.from(".about-sub", { y: 24, opacity: 0, stagger: 0.05, duration: 0.5, delay: 0.75 });
         gsap.from(".about-p", { y: 40, opacity: 0, duration: 0.7, delay: 0.8 });
         gsap.from(".about-skill", { x: -20, opacity: 0, stagger: 0.08, duration: 0.5, delay: 1.0 });
         gsap.from(".about-img", { scale: 0.9, opacity: 0, duration: 1.2, ease: "power3.out", delay: 0.8 });
@@ -33,6 +72,7 @@ export default function About({ standalone = false }) {
 
       tl.from(".about-label", { y: 14, opacity: 0, duration: 0.3, ease: "power3.out" })
         .from(".about-h", { y: 35, opacity: 0, duration: 0.4, ease: "power4.out" }, 0.05)
+        .from(".about-sub", { y: 18, opacity: 0, stagger: 0.06, duration: 0.3, ease: "power3.out" }, 0.1)
         .from(".about-p", { y: 20, opacity: 0, duration: 0.35, ease: "power3.out" }, 0.15)
         .from(".about-skill", { x: -10, opacity: 0, stagger: 0.03, duration: 0.25, ease: "power2.out" }, 0.22);
 
@@ -60,12 +100,11 @@ export default function About({ standalone = false }) {
     >
       {standalone && (
         <div className="about-img absolute inset-0 z-0">
-          <Image
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
             src="/photo/about me.webp"
-            alt="Sarang"
-            fill
-            className="object-cover object-center"
-            priority
+            alt="Rajesh"
+            className="w-full h-full object-cover object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-l from-[#080808] via-[#080808]/80 to-[#080808]/10" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#080808] via-transparent to-[#080808]/60" />
@@ -73,37 +112,50 @@ export default function About({ standalone = false }) {
       )}
 
       <div className="relative z-10 w-full min-h-screen flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-20 py-32">
-
-        {/* Left Bio */}
         <div className={`w-full lg:w-[55%] max-w-2xl flex flex-col ${standalone ? "ml-auto lg:pr-10 text-right items-end" : "mr-auto text-left items-start"}`}>
           <p className="about-label text-[10px] text-[#ff6b1a] tracking-[0.5em] uppercase mb-6 font-medium">
-            {SECTION.label}
+            {about?.section || SECTION.label}
           </p>
 
           <h2
-            className="about-h font-black tracking-tighter leading-[0.88] mb-8"
-            style={{ fontSize: "clamp(2.5rem, 7vw, 6.5rem)" }}
+            className="about-h font-black tracking-tighter leading-[0.92] mb-10 break-words"
+            style={{ fontSize: "clamp(2rem, 5.4vw, 4.5rem)" }}
           >
-            <span className="block text-white">{HEADING.line1}</span>
-            <span className="block text-white">{HEADING.line2}</span>
-            <span className="block ghost">{HEADING.line3}</span>
+            <span className="block text-white">{heading.line1}</span>
+            <span className="block text-white">{heading.line2}</span>
+            <span className="block ghost text-[0.6em] leading-[1.25] mt-3">{heading.line3}</span>
           </h2>
 
-          {BIO.map((text, i) => (
-            <BlurText
-              key={i}
-              text={text}
-              delay={25}
-              animateBy="words"
-              direction="bottom"
-              stepDuration={0.22}
-              className={`about-p text-sm md:text-base text-white/50 max-w-lg ${i < BIO.length - 1 ? "mb-6" : "mb-4"} font-light leading-relaxed ${standalone ? "text-right" : ""}`}
-            />
-          ))}
+          {blocks.map((block, i) =>
+            block.cloud ? (
+              <div key={`cloud-${i}`} className="about-p my-6 flex justify-center w-full max-w-[400px]">
+                <TechCloud />
+              </div>
+            ) : block.sub ? (
+              <h3
+                key={`sub-${i}`}
+                className="about-sub text-white font-black tracking-tight leading-tight mt-12 mb-4 break-words"
+                style={{ fontSize: "clamp(1.25rem, 2.4vw, 1.85rem)" }}
+              >
+                {block.sub}
+              </h3>
+            ) : (
+              <p
+                key={`p-${i}`}
+                className={`about-p max-w-xl break-words ${standalone ? "text-right" : ""} ${
+                  i === 0
+                    ? "text-base md:text-lg text-white/70 font-normal leading-[1.75] mb-6"
+                    : "text-sm md:text-base text-white/45 font-light leading-relaxed mb-5"
+                }`}
+              >
+                <RichText text={block.text} />
+              </p>
+            )
+          )}
 
           <div className={`about-p mt-6 ${standalone ? "flex justify-end" : "flex justify-start"}`}>
             <a
-              href={RESUME_URL}
+              href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-6 py-3 border border-[#ff6b1a]/30 text-[#ff6b1a] text-xs font-bold uppercase tracking-widest rounded-full hover:bg-[#ff6b1a] hover:text-black transition-colors duration-300"
@@ -116,7 +168,6 @@ export default function About({ standalone = false }) {
           </div>
         </div>
 
-        {/* Right Skills & Experience */}
         <div className={`w-full lg:w-[40%] max-w-md mt-10 lg:mt-0 flex flex-col ${standalone ? "mr-auto lg:items-start lg:text-left" : "ml-auto items-end text-right"}`}>
           <div className="about-p w-12 h-px bg-white/15 mb-8 lg:mb-10" />
 
@@ -126,23 +177,11 @@ export default function About({ standalone = false }) {
                 <span className="border-b border-white/30 pb-2 inline-block text-white/50">Tech I Work With</span>
               </p>
               <div className={`flex gap-2 flex-wrap ${standalone ? "justify-start" : "justify-end"}`}>
-                {TECH.map((s) => (
+                {techList.map((s) => (
                   <span key={s.name} className="group about-skill px-4 py-2 flex items-center gap-2 border border-white/12 rounded-full text-[10px] text-white/35 tracking-widest uppercase transition-colors duration-300 hover:bg-white hover:text-[#ff6b1a] hover:border-white cursor-default">
-                    <s.icon className="w-3 h-3 transition-all duration-300 fill-transparent stroke-current stroke-[1.5px] group-hover:fill-current group-hover:stroke-transparent" />
-                    {s.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="w-full">
-              <p className={`about-p text-[10px] tracking-[0.4em] uppercase mb-6 ${standalone ? "text-left" : "text-right"}`}>
-                <span className="border-b border-white/30 pb-2 inline-block text-white/50">Creative Tools</span>
-              </p>
-              <div className={`flex gap-2 flex-wrap ${standalone ? "justify-start" : "justify-end"}`}>
-                {CREATIVE.map((s) => (
-                  <span key={s.name} className="group about-skill px-4 py-2 flex items-center gap-2 border border-white/12 rounded-full text-[10px] text-white/35 tracking-widest uppercase transition-colors duration-300 hover:bg-white hover:text-[#ff6b1a] hover:border-white cursor-default">
-                    <s.icon className="w-3 h-3 transition-all duration-300 fill-transparent stroke-current stroke-[1.5px] group-hover:fill-current group-hover:stroke-transparent" />
+                    {s.icon ? (
+                      <s.icon className="w-3 h-3 transition-all duration-300 fill-transparent stroke-current stroke-[1.5px] group-hover:fill-current group-hover:stroke-transparent" />
+                    ) : null}
                     {s.name}
                   </span>
                 ))}
@@ -154,9 +193,9 @@ export default function About({ standalone = false }) {
                 <span className="border-b border-white/30 pb-2 inline-block text-white/50">Experience</span>
               </p>
               <div className={`flex flex-col gap-4 mt-2 ${standalone ? "items-start" : "items-end"}`}>
-                {EXPERIENCE.map((exp, i) => (
+                {expList.map((exp, i) => (
                   <div key={i} className="about-skill">
-                    <p className="text-white/80 text-sm font-medium">{exp.role}</p>
+                    <p className="text-white/80 text-sm font-medium"><RichText text={exp.role} /></p>
                     <p className="text-white/40 text-[10px] tracking-widest uppercase mt-1">{exp.period}</p>
                   </div>
                 ))}

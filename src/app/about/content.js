@@ -22,24 +22,65 @@ export const SECTION = {
 };
 
 export const HEADING = {
-  line1: "Crafting",
-  line2: "the",
-  line3: "invisible.",   // ghost (outline) style
+  line1: "Building digital",
+  line2: "experiences.",
+  line3: "Turning ideas into reality.",   // ghost (italic serif outline) style
 };
 
-// *word* = highlighted/bold in BlurText
-export const BIO = [
-  "I am a *creative developer* and *digital designer* from *Kerala*, currently pursuing my second-year BSc in *Cybersecurity* at Vedavyasa Arts and Science College. Passionate about blending creativity with technology, I focus on building modern digital experiences that combine strong *visual storytelling*, *immersive aesthetics*, and functional web development.",
-  "Over the years, I have worked on *7+ websites* along with multiple digital creative projects across *branding*, *poster design*, *motion graphics*, ecommerce experiences, *video editing*, and visual campaigns. My work is heavily inspired by *cinematic design*, modern internet culture, *luxury branding aesthetics*, and emotionally driven visual storytelling.",
-  "As a creative developer, I specialize in *modern frontend development*, *responsive website experiences*, *Shopify ecommerce stores*, *portfolio websites*, and visually immersive landing pages. My design philosophy focuses on creating websites that feel *premium*, *smooth*, *interactive*, and *emotionally engaging* rather than generic or template-based.",
-  "I combine *development and design* into one creative workflow. This allows me to build websites that not only function efficiently but also create strong *visual impact* through typography, layout systems, *cinematic compositions*, and modern UI aesthetics. My projects are designed with attention to detail, branding consistency, and clean user experiences across desktop and mobile devices.",
-  "In addition to web development, I have extensive experience in *digital design* and *creative content production*. My portfolio includes *cinematic posters*, *luxury branding visuals*, promotional campaigns, social media creatives, and modern graphic design projects. My visual style often uses *bold typography*, *dark luxury themes*, *cinematic lighting*, futuristic compositions, and immersive design elements that create memorable digital identities.",
-  "I also work on *ecommerce experiences* and *Shopify-based stores*, focusing on minimal yet visually powerful layouts that improve branding, storytelling, and customer engagement. My ecommerce work combines modern UI design with clean presentation systems to create *premium online shopping experiences*.",
-  "Beyond design and development, I am passionate about *creative technology*, *AI-assisted workflows*, experimental interfaces, and modern digital culture. I actively explore new ideas around creative systems, *futuristic branding*, *immersive web experiences*, and innovative digital presentation styles.",
-  "Alongside website development and design, I have experience in *video editing*, *motion graphics*, and *cinematic storytelling*. I have worked on creative edits, emotional visual content, social media videos, and short film-related projects, helping me develop a deeper understanding of pacing, atmosphere, framing, and storytelling within digital media.",
-  "My creative philosophy is built around *originality*, *emotion*, *simplicity*, and *atmosphere*. I believe digital experiences should feel alive, visually expressive, and emotionally connected while maintaining modern usability and clean functionality. My work reflects a balance between *technical development* and *artistic direction*, helping brands and creators establish stronger digital identities.",
-  "Through continuous learning and experimentation, I continue to expand my work across website development, branding systems, *cinematic visuals*, ecommerce UI, *creative coding*, poster design, and immersive digital experiences. My goal is to create modern digital work that combines creativity, storytelling, technology, and strong visual identity into one cohesive experience."
+// Inline markup (see src/components/RichText.jsx):
+//   *text*   = italic serif highlight
+//   **text** = bold sans-serif emphasis
+//   ***text*** = bold italic serif
+export const ABOUT = [
+  {
+    text:
+      "I am a **Full Stack Developer and Creative Technologist** passionate about building *modern digital experiences* that combine technology, functionality, and thoughtful design. I enjoy transforming ideas into practical digital products, from interactive websites and mobile applications to powerful software solutions that solve *real-world problems*. My development approach focuses on creating experiences that are not only visually engaging but also scalable, responsive, and easy to use. I believe great digital products should combine clean architecture, intuitive interfaces, and meaningful functionality.",
+  },
+
+  // Homepage-only visual break: the interactive tech cloud
+  { cloud: true, about: false },
+
+  { sub: "My Freelancing Journey" },
+  {
+    text:
+      "Alongside my development journey, I actively work as a **Freelance Developer**, collaborating on different projects and helping businesses turn their ideas into working digital solutions. So far, I have worked on ***15+ freelance projects***, gaining practical experience across different industries and business requirements. My freelance work includes building attractive business websites, e-commerce platforms, portfolio websites, mobile applications, and custom CRM software. I also develop business management solutions such as **Inventory Management Systems**, **Restaurant Management Systems**, and custom operational software designed to simplify everyday business processes.",
+  },
+
+  { sub: "Beyond Websites – Software & Automation", home: false },
+  {
+    home: false,
+    text:
+      "I am also interested in building smart business automation systems that reduce manual work and improve productivity. My work includes exploring and implementing *WhatsApp automation*, workflow automation, API integrations, and custom business automation solutions. I have also worked with **KeystoneJS**, along with modern full-stack technologies, to develop structured and scalable applications. I enjoy understanding business requirements and converting them into practical software solutions.",
+  },
+
+  { sub: "Exploring AI & Modern Technologies", home: false },
+  {
+    home: false,
+    text:
+      "Beyond traditional web development, I explore *Generative AI*, **Large Language Models (LLMs)**, **RAG systems**, and **Vector Databases** to build AI-powered applications. I am particularly interested in combining AI capabilities with web applications and business workflows to create smarter digital products.",
+  },
+
+  { sub: "Education & Technical Foundation", home: false },
+  {
+    home: false,
+    text:
+      "I completed my **Bachelor of Technology (B.Tech) in Computer Science and Engineering** from **Netaji Subhash Engineering College, Kolkata**, studying from **September 2022 to June 2026**. Before that, I completed my Higher Secondary Education from **Khalseuli High School, West Bengal, in 2022**.",
+  },
+
+  { sub: "What I Aim to Build", home: false },
+  {
+    home: false,
+    text:
+      "I believe technology should do more than just look good or function correctly. It should solve problems, simplify processes, and create *meaningful experiences*. My goal is to keep building innovative digital products that bring together ***development, automation, AI***, and **creative thinking**.",
+  },
 ];
+
+// Homepage About section hides blocks flagged `home: false`
+export const ABOUT_HOME = ABOUT.filter((block) => block.home !== false);
+
+// Dedicated /about page hides blocks flagged `about: false` (e.g. the tech cloud)
+export const ABOUT_PAGE = ABOUT.filter((block) => block.about !== false);
+
 
 export const RESUME_URL = "/resume.pdf";
 
@@ -86,8 +127,8 @@ export const CREATIVE = [
   { name: "Illustrator",     icon: TbBrandAdobeIllustrator },
 ];
 
+// role supports RichText markup: **text** = highlighted company / keyword
 export const EXPERIENCE = [
-  { role: "Freelance Developer",                       period: "2024 – Present" },
-  { role: "Freelance Video Editor",                    period: "2022 – Present" },
-  { role: "Freelance Photo Editor & Graphic Designer", period: "2020 – Present" },
+  { role: "Full Stack Developer Intern at **CyberspaceWorks**, Kolkata", period: "July 2026 – Present" },
+  { role: "Freelance Developer", period: "2024 – Present" },
 ];

@@ -4,12 +4,18 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 
 const nav = [
-  { label: 'Dashboard', href: '/admin',           icon: GridIcon     },
-  { label: 'Projects',  href: '/admin/projects',  icon: FolderIcon   },
-  { label: 'Inquiries', href: '/admin/inquiries', icon: InboxIcon    },
-  { label: 'Reviews',   href: '/admin/reviews',   icon: StarIcon     },
-  { label: 'Analytics', href: '/admin/analytics', icon: ChartIcon    },
-  { label: 'Links',     href: '/admin/links',     icon: LinkIcon     },
+  { label: 'Dashboard',  href: '/admin',              icon: GridIcon      },
+  { label: 'Projects',   href: '/admin/projects',     icon: FolderIcon    },
+  { label: 'Trusted By', href: '/admin/trusted',      icon: ShieldIcon    },
+  { label: 'About',      href: '/admin/about',        icon: UserIcon      },
+  { label: 'Resume',     href: '/admin/resume',       icon: FileTextIcon  },
+  { label: 'Services',   href: '/admin/services',     icon: BriefcaseIcon },
+  { label: 'Contact',    href: '/admin/contact',      icon: MailIcon      },
+  { label: 'Inquiries',  href: '/admin/inquiries',    icon: InboxIcon     },
+  { label: 'Reviews',     href: '/admin/reviews',     icon: StarIcon      },
+  { label: 'Current Project', href: '/admin/current-project', icon: ClipboardIcon },
+  { label: 'Analytics',   href: '/admin/analytics',   icon: ChartIcon     },
+  { label: 'Links',      href: '/admin/links',        icon: LinkIcon      },
 ];
 
 export default function AdminNav() {
@@ -84,7 +90,7 @@ export default function AdminNav() {
         <div className="px-6 py-5 border-b border-white/5 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-baseline gap-2 overflow-hidden">
             <Link href="/" className="text-[#ff6b1a] font-black text-xl tracking-tight">
-              S<span className="sidebar-label">arang</span>
+              R<span className="sidebar-label">ajesh</span>
             </Link>
             <p className="text-white/25 text-[10px] uppercase tracking-widest sidebar-subtext">Admin</p>
           </div>
@@ -148,10 +154,10 @@ export default function AdminNav() {
           <button 
             onClick={() => setCollapsed(!collapsed)} 
             title={collapsed ? "Expand Menu" : "Collapse Menu"}
-            className="sidebar-link hidden md:flex w-full items-center gap-3 px-3 py-2.5 text-sm text-white/20 hover:text-white hover:bg-white/5 rounded-xl transition-colors mt-2"
+            className="sidebar-link hidden md:flex w-full items-center gap-3 px-3 py-2.5 text-sm text-white/40 hover:text-white hover:bg-white/5 rounded-xl transition-colors mt-2"
           >
-            <div className="shrink-0">
-              {collapsed ? <ChevronRightIcon size={16} /> : <ChevronLeftIcon size={16} />}
+            <div className="shrink-0 text-white/70">
+              {collapsed ? <ChevronRightIcon size={18} /> : <ChevronLeftIcon size={18} />}
             </div>
             <span className="sidebar-label">Collapse Menu</span>
           </button>
@@ -184,7 +190,7 @@ function XIcon({ size = 18 }) {
 
 function ChevronLeftIcon({ size = 16 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="10 2 4 8 10 14" />
     </svg>
   );
@@ -192,7 +198,7 @@ function ChevronLeftIcon({ size = 16 }) {
 
 function ChevronRightIcon({ size = 16 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
       <polyline points="6 2 12 8 6 14" />
     </svg>
   );
@@ -281,10 +287,56 @@ function FileTextIcon({ size = 16 }) {
   );
 }
 
+function ClipboardIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 2.5H4a1.5 1.5 0 00-1.5 1.5v9A1.5 1.5 0 004 14.5h8a1.5 1.5 0 001.5-1.5V4A1.5 1.5 0 0012 2.5H10" />
+      <rect x="5.5" y="1.5" width="5" height="2.5" rx="1" />
+      <path d="M5.5 7.5h5M5.5 10.5h3" />
+    </svg>
+  );
+}
+
 function MessageCircleIcon({ size = 16 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
       <path d="M14 10.5C14 12.433 12.433 14 10.5 14H5l-3 1.5V4.5C2 2.567 3.567 1 5.5 1h5C12.433 1 14 2.567 14 4.5v6z" />
+    </svg>
+  );
+}
+
+function ShieldIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M8 1.5l5.5 2v4c0 3.5-2.3 6.2-5.5 7-3.2-.8-5.5-3.5-5.5-7v-4L8 1.5z" />
+      <path d="M5.5 8l1.8 1.8L10.5 6" />
+    </svg>
+  );
+}
+
+function UserIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="8" cy="5" r="3" />
+      <path d="M2.5 14c0-2.5 2.5-4.5 5.5-4.5s5.5 2 5.5 4.5" />
+    </svg>
+  );
+}
+
+function BriefcaseIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="1.5" y="4.5" width="13" height="9" rx="1.5" />
+      <path d="M5.5 4.5V3.5a1.5 1.5 0 011.5-1.5h2a1.5 1.5 0 011.5 1.5v1" />
+    </svg>
+  );
+}
+
+function MailIcon({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="1.5" y="3" width="13" height="10" rx="1.5" />
+      <path d="M1.5 4.5L8 9l6.5-4.5" />
     </svg>
   );
 }

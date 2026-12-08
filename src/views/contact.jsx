@@ -1,21 +1,30 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { SECTION, COUNTRIES as COUNTRY_LIST } from "@/app/contact/content";
+import { SECTION } from "@/app/contact/content";
+import { useContactContent } from "@/hooks/useContactContent";
 import { useGeoDialCode } from "@/hooks/useGeoDialCode";
 import GradientBlinds from "@/components/GradientBlinds";
+import ReviewPopup from "@/components/ReviewPopup";
 
 const boxInput =
   "cp-field w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-white/20 focus:outline-none focus:border-[#ff6b1a]/60 transition-colors duration-300 text-sm";
 
 export default function ContactPage() {
   const ref = useRef(null);
+  const contactContent = useContactContent();
+  const COUNTRY_LIST = contactContent.countries;
   const [form, setForm] = useState({ name: "", contact: "", reason: "" });
   const [contactType, setContactType] = useState("email");
   const [selectedCC, setSelectedCC] = useState(COUNTRY_LIST[0]);
   const [showCCPicker, setShowCCPicker] = useState(false);
   const geoCode = useGeoDialCode();
   useEffect(() => { if (geoCode) setSelectedCC(geoCode); }, [geoCode]);
+  useEffect(() => {
+    if (COUNTRY_LIST?.[0] && (!selectedCC || !COUNTRY_LIST.find((c) => c.code === selectedCC.code))) {
+      setSelectedCC(COUNTRY_LIST[0]);
+    }
+  }, [COUNTRY_LIST, selectedCC]);
   const [phoneNumber, setPhoneNumber] = useState("");
   const [status, setStatus] = useState("idle");
   const [errorMsg, setErrorMsg] = useState("");
@@ -36,7 +45,7 @@ export default function ContactPage() {
       const fullNumber = selectedCC.code + phoneNumber;
       const myNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "919999999999";
       const msg = encodeURIComponent(
-        `Hi Sarang! My name is ${form.name}.\n\nReason: ${form.reason}\n\nMy number: +${fullNumber}`
+        `Hi Rajesh! My name is ${form.name}.\n\nReason: ${form.reason}\n\nMy number: +${fullNumber}`
       );
       window.open(`https://wa.me/${myNumber}?text=${msg}`, "_blank");
       return;
@@ -78,6 +87,7 @@ export default function ContactPage() {
   }, []);
 
   return (
+    <>
     <section
       ref={ref}
       className="relative min-h-screen flex flex-col justify-center px-6 md:px-20 pt-24 md:pt-20 pb-16 md:pb-24 overflow-hidden"
@@ -273,5 +283,8 @@ export default function ContactPage() {
 
       </div>
     </section>
+
+    <ReviewPopup />
+    </>
   );
 }

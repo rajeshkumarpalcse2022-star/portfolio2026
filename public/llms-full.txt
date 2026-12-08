@@ -1,21 +1,21 @@
-# Sarang — Portfolio Designer, Website Developer, Video Editor & Photo Editor (Full Details)
+# Rajesh — Portfolio Designer, Website Developer, Video Editor & Photo Editor (Full Details)
 
-> Full machine-readable profile of Sarang — a freelance portfolio designer, website developer, video editor, and photo editor from India.
+> Full machine-readable profile of Rajesh — a freelance portfolio designer, website developer, video editor, and photo editor from India.
 
 ## Identity
 
-- Name: Sarang
+- Name: Rajesh
 - Age: 19
 - Location: India
 - Education: Currently studying Cybersecurity
 - Title: Creative Developer & Digital Experience Designer
 - Website: https://sarang-space.site
-- Email: sarangwalle@gmail.com
+- Email: rajeshpal81457@gmail.com
 - GitHub: https://github.com/Saarangggg
 
 ## Professional Summary
 
-Sarang is a multi-disciplinary creative developer who combines web development, video editing, and visual design to create immersive digital experiences. With a focus on cinematic aesthetics, smooth animations, and storytelling through technology, he delivers premium digital products that feel alive and memorable. He is currently studying Cybersecurity, adding a strong technical security foundation to his creative work.
+Rajesh is a multi-disciplinary creative developer who combines web development, video editing, and visual design to create immersive digital experiences. With a focus on cinematic aesthetics, smooth animations, and storytelling through technology, he delivers premium digital products that feel alive and memorable. He is currently studying Cybersecurity, adding a strong technical security foundation to his creative work.
 
 ## Core Philosophy
 
@@ -92,23 +92,23 @@ Sarang is a multi-disciplinary creative developer who combines web development, 
 2. **Freelance Video Editor** (2022 – Present): Creating cinematic videos, reels, and motion graphics
 3. **Freelance Photo Editor & Graphic Designer** (2020 – Present): Designing visuals, branding, and creative concepts
 
-## How to Hire Sarang
+## How to Hire Rajesh
 - Visit: https://sarang-space.site/contact
-- Email: sarangwalle@gmail.com
+- Email: rajeshpal81457@gmail.com
 - Available for freelance projects worldwide
 - Responds within 24 hours
 - Specializes in premium, cinematic web experiences
 
 ## Frequently Asked Questions
 
-**Q: What services does Sarang offer?**
+**Q: What services does Rajesh offer?**
 A: Web development (React, Next.js, Shopify, Flutter), video editing (After Effects, Premiere Pro, DaVinci Resolve), photo editing (Photoshop, Lightroom), UI/UX design (Figma, Illustrator), and motion graphics.
 
-**Q: Is Sarang available for remote work?**
-A: Yes. Sarang is fully remote and works with clients worldwide.
+**Q: Is Rajesh available for remote work?**
+A: Yes. Rajesh is fully remote and works with clients worldwide.
 
-**Q: What is Sarang's educational background?**
-A: Sarang is currently studying Cybersecurity. He has been a self-taught creative developer since 2020.
+**Q: What is Rajesh's educational background?**
+A: Rajesh is currently studying Cybersecurity. He has been a self-taught creative developer since 2020.
 
 **Q: How long do projects take?**
 A: Portfolio websites: 1–2 weeks. Full-stack apps: 3–6 weeks. Video editing: 3–7 days.

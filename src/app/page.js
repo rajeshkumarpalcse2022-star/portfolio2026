@@ -7,15 +7,18 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 gsap.registerPlugin(ScrollTrigger);
 
 import dynamic from "next/dynamic";
-import Cursor from "../components/Cursor";
 import Navbar from "../components/Navbar";
 const VideoScrub = dynamic(() => import("../components/VideoScrub"), { ssr: false });
 import Hero from "../components/Hero";
+import TrustedBy from "../components/TrustedBy";
 import About from "../components/About";
+import Services from "../components/Services";
 import Work from "../components/Work";
+import Testimonials from "../components/Testimonials";
 import Contact from "../components/Contact";
 import Footer from "../components/Footer";
 import SeoContent from "../components/SeoContent";
+import ReviewPopup from "../components/ReviewPopup";
 
 export default function Home() {
   const blurWrapRef = useRef(null);
@@ -58,9 +61,6 @@ export default function Home() {
       {/* grain */}
       <div className="grain-overlay" />
 
-      {/* difference cursor */}
-      <Cursor />
-
       {/* sticky scrubbed video — lives behind everything */}
       <VideoScrub />
 
@@ -75,11 +75,17 @@ export default function Home() {
       {/* scrollable sections */}
       <div className="relative z-10">
         <Hero />
+        <TrustedBy />
         <About />
+        <Services />
         <Work />
+        <Testimonials />
         <Contact />
         <div ref={footerRef}><Footer /></div>
       </div>
+
+      {/* floating review button + modal */}
+      <ReviewPopup />
     </main>
   );
 }

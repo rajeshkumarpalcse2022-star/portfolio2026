@@ -1,30 +1,22 @@
-import { supabase } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
+import connectDB from '@/lib/mongodb';
+import Setting from '@/lib/models/Setting';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
 
 export async function GET() {
   try {
-    const { data } = await supabase
-      .from('settings')
-      .select('value')
-      .eq('key', 'active_sessions')
-      .single();
-
-    let sessions = data?.value || {};
+    await connectDB();
+    const doc = await Setting.findOne({ key: 'active_sessions' }).lean();
+    const sessions = doc?.value || {};
     let count = 0;
     const now = Date.now();
-    
-    // Only count sessions seen in the last 15 seconds
     for (const key in sessions) {
-      if (now - sessions[key].lastSeen <= 15000) {
-        count++;
-      }
+      if (now - (sessions[key]?.lastSeen || 0) <= 15000) count++;
     }
-
     return NextResponse.json({ count, success: true });
-  } catch (e) {
+  } catch {
     return NextResponse.json({ count: 0, success: false }, { status: 500 });
   }
 }

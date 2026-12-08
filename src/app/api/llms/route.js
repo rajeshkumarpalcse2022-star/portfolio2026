@@ -9,14 +9,14 @@ import { NextResponse } from "next/server";
  */
 export async function GET() {
   const data = {
-    name: "Sarang",
+    name: "Rajesh",
     title: "Portfolio Designer, Website Developer, Video Editor & Photo Editor",
     website: "https://sarang-space.site",
-    email: "sarangwalle@gmail.com",
+    email: "rajeshpal81457@gmail.com",
     location: "India",
     available_for_hire: true,
     summary:
-      "Sarang is a freelance portfolio designer, website developer, video editor, and photo editor from India. He creates cinematic, immersive websites and digital experiences.",
+      "Rajesh is a freelance portfolio designer, website developer, video editor, and photo editor from India. He creates cinematic, immersive websites and digital experiences.",
     
     services: [
       {

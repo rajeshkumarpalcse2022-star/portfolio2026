@@ -1,6 +1,6 @@
-# 🤝 Contributing to Sarang
+# 🤝 Contributing to Rajesh
 
-First off, thank you for considering contributing to **Sarang — Open Source Cinematic Developer Portfolio**! It is contributions like yours that make the open-source developer community such an amazing place to learn, inspire, and create.
+First off, thank you for considering contributing to **Rajesh — Open Source Cinematic Developer Portfolio**! It is contributions like yours that make the open-source developer community such an amazing place to learn, inspire, and create.
 
 ---
 

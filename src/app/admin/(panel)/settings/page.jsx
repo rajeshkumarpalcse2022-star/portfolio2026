@@ -25,21 +25,26 @@ export default function AdminSettings() {
     }
 
     setStatus('loading');
-    const res = await fetch('/api/admin/change-password', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ currentPassword: current, newPassword: newPass }),
-    });
+    try {
+      const res = await fetch('/api/admin/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ currentPassword: current, newPassword: newPass }),
+      });
 
-    const data = await res.json();
-    if (res.ok) {
-      setStatus('success');
-      setNewValue(data.newPassword);
-      setMessage(data.message);
-      setCurrent(''); setNewPass(''); setConfirm('');
-    } else {
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setStatus('success');
+        setNewValue(data.newPassword);
+        setMessage(data.message);
+        setCurrent(''); setNewPass(''); setConfirm('');
+      } else {
+        setStatus('error');
+        setMessage(data.error || 'Something went wrong.');
+      }
+    } catch {
       setStatus('error');
-      setMessage(data.error || 'Something went wrong.');
+      setMessage('Network error — check your connection.');
     }
   };
 

@@ -75,7 +75,7 @@ export default function Footer() {
             className="font-black tracking-tighter leading-[0.85]"
             style={{ fontSize: "clamp(3rem, 8vw, 7rem)" }}
           >
-            <span className="block text-white">Sarang</span>
+            <span className="block text-white">Rajesh</span>
           </h2>
         </div>
 
@@ -86,7 +86,7 @@ export default function Footer() {
               <Link
                 key={href}
                 href={href}
-                className="text-white/40 hover:text-[#ff6b1a] transition-colors duration-300"
+                className="text-white/55 hover:text-[#ff6b1a] transition-colors duration-300"
               >
                 {label}
               </Link>
@@ -102,7 +102,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackClick(`social-${label.toLowerCase()}`, href)}
-                  className="text-white/25 hover:text-white/70 transition-colors duration-300"
+                  className="text-white/45 hover:text-white transition-colors duration-300"
                 >
                   {label}
                 </a>
@@ -117,14 +117,27 @@ export default function Footer() {
 
       {/* bottom row */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <p
-          className="text-[10px] text-white/20 tracking-widest"
-          style={{ fontFamily: '"Times New Roman", Times, serif', fontStyle: "italic" }}
-        >
-          sarangwalle@gmail.com
-        </p>
-        <p className="text-[10px] text-white/15 tracking-[0.3em] uppercase">
-          © {new Date().getFullYear()} Sarang Walle. All rights reserved.
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/login"
+            aria-label="Admin login"
+            title="Admin login"
+            className="text-white/30 hover:text-[#ff6b1a] transition-colors duration-300"
+          >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="7" width="10" height="7" rx="1.5" />
+              <path d="M5.5 7V5a2.5 2.5 0 015 0v2" />
+            </svg>
+          </Link>
+          <p
+            className="text-xs text-white/60 tracking-widest hover:text-white transition-colors duration-300"
+            style={{ fontFamily: '"Times New Roman", Times, serif', fontStyle: "italic" }}
+          >
+            rajeshpal81457@gmail.com
+          </p>
+        </div>
+        <p className="text-[11px] text-white/45 tracking-[0.3em] uppercase">
+          © {new Date().getFullYear()} Rajesh Walle. All rights reserved.
         </p>
       </div>
 

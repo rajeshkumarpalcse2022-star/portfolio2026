@@ -1,23 +1,8 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
-import { Resend } from 'resend';
-import { supabase } from '@/lib/supabase';
-
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-async function isAdmin() {
-  const store = await cookies();
-  const token = store.get('admin_token')?.value;
-  if (!token) return false;
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    await jwtVerify(token, secret);
-    return true;
-  } catch {
-    return false;
-  }
-}
+import connectDB from '@/lib/mongodb';
+import Inquiry from '@/lib/models/Inquiry';
+import { isAdmin } from '@/lib/auth';
+import { getMailer, fromAddress } from '@/lib/mailer';
 
 export async function POST(request) {
   if (!(await isAdmin())) {
@@ -35,28 +20,29 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
-    let attachments = [];
-    if (file && file.size > 0) {
-      const buffer = Buffer.from(await file.arrayBuffer());
-      attachments.push({
-        filename: file.name,
-        content: buffer,
-      });
+    const mailer = getMailer();
+    if (!mailer) {
+      return NextResponse.json(
+        { error: 'Email service not configured (GMAIL_USER / GMAIL_APP_PASSWORD missing)' },
+        { status: 500 }
+      );
     }
 
-    // Note: If you do not have a verified domain in Resend, 
-    // you can only send emails to the email address registered with your Resend account.
-    // To send to "any mailer", you must verify a custom domain in the Resend dashboard 
-    // and change the 'from' address below to something like 'hello@yourdomain.com'.
-    const { data, error } = await resend.emails.send({
-      from: 'Sarang <support@sarang-space.site>',
-      to: to,
-      subject: subject,
+    const attachments = [];
+    if (file && file.size > 0) {
+      const buffer = Buffer.from(await file.arrayBuffer());
+      attachments.push({ filename: file.name, content: buffer });
+    }
+
+    await mailer.sendMail({
+      from: fromAddress(),
+      to,
+      subject,
       html: `
         <div style="font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #080808; color: #ffffff; padding: 40px; border-radius: 16px; border: 1px solid #222;">
           <div style="text-align: center; margin-bottom: 30px;">
-            <img src="https://sarang-space.site/photo/about%20me.png" alt="Sarang" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #ff6b1a; margin-bottom: 16px;" />
-            <h2 style="margin: 0; color: #fff; font-size: 24px; letter-spacing: -0.5px;">Sarang</h2>
+            <img src="https://sarang-space.site/photo/about%20me.png" alt="Rajesh" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid #ff6b1a; margin-bottom: 16px;" />
+            <h2 style="margin: 0; color: #fff; font-size: 24px; letter-spacing: -0.5px;">Rajesh</h2>
             <p style="margin: 4px 0 0; color: #ff6b1a; font-size: 12px; text-transform: uppercase; letter-spacing: 2px;">Creative Developer</p>
           </div>
           <hr style="border: none; border-top: 1px solid #222; margin: 0 0 30px;" />
@@ -71,22 +57,21 @@ export async function POST(request) {
       attachments: attachments.length > 0 ? attachments : undefined,
     });
 
-    if (error) {
-      console.error('Resend error:', error);
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-
-    // Save the sent email to the inquiries database so the admin can see the history
-    await supabase.from('inquiries').insert([{
-      name: 'Sent by Sarang',
+    await connectDB();
+    await Inquiry.create({
+      name: 'Sent by Rajesh',
       email: to,
       message: `SUBJECT: ${subject}\n\n${message}`,
-      read: true // automatically mark sent emails as read
-    }]);
+      read: true,
+      sentMail: true,
+    });
 
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json({ success: true });
   } catch (err) {
     console.error('Send email error:', err);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return NextResponse.json(
+      { error: typeof err?.message === 'string' ? err.message : 'Internal server error' },
+      { status: 500 }
+    );
   }
 }

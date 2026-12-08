@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { FiGithub, FiDownload, FiBook, FiUsers, FiEye, FiArrowDown, FiStar, FiGitBranch, FiExternalLink } from "react-icons/fi";
 import TrackedLink from "@/components/TrackedLink";
-import Cursor from "@/components/Cursor";
 
 function CountUp({ target, suffix = "" }) {
   const [val, setVal] = useState(0);
@@ -55,7 +54,6 @@ export default function OpenSourceView() {
 
   return (
     <main className="min-h-screen pt-32 pb-20 px-6 md:px-20 flex flex-col items-center justify-center relative overflow-hidden">
-      <Cursor />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-[#ff6b1a]/5 rounded-full blur-[120px] pointer-events-none" />
 
       <div className="relative z-10 max-w-3xl w-full text-center flex flex-col items-center">

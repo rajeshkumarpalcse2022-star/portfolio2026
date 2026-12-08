@@ -1,48 +1,36 @@
-import { supabase } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
+import connectDB from '@/lib/mongodb';
+import Setting from '@/lib/models/Setting';
 
 export async function POST(req) {
   try {
     const { sessionId, page } = await req.json();
     if (!sessionId) return NextResponse.json({ success: false }, { status: 400 });
-    
-    // Fetch current sessions from settings table
-    const { data } = await supabase
-      .from('settings')
-      .select('value')
-      .eq('key', 'active_sessions')
-      .single();
-      
-    let sessions = data?.value || {};
-    
+
+    await connectDB();
+    const doc = await Setting.findOne({ key: 'active_sessions' }).lean();
+    let sessions = doc?.value || {};
+
     const now = Date.now();
-    let updated = false;
-    
-    // Clean up sessions older than 60 seconds (increased from 15s to match 30s ping)
     for (const key in sessions) {
-      if (now - sessions[key].lastSeen > 60000) {
-        delete sessions[key];
-        updated = true;
-      }
+      if (now - (sessions[key]?.lastSeen || 0) > 60000) delete sessions[key];
     }
-    
-    // Update or add the current session
+
     if (sessions[sessionId]) {
       sessions[sessionId].lastSeen = now;
       sessions[sessionId].page = page;
-      updated = true;
     } else {
       sessions[sessionId] = { lastSeen: now, page, startedAt: now };
-      updated = true;
     }
-    
-    // Save back to settings if there were changes
-    if (updated) {
-      await supabase.from('settings').upsert({ key: 'active_sessions', value: sessions });
-    }
-    
+
+    await Setting.findOneAndUpdate(
+      { key: 'active_sessions' },
+      { key: 'active_sessions', value: sessions },
+      { upsert: true }
+    );
+
     return NextResponse.json({ success: true, active: Object.keys(sessions).length });
-  } catch (e) {
+  } catch {
     return NextResponse.json({ success: false }, { status: 500 });
   }
 }

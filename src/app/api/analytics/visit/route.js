@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import connectDB from '@/lib/mongodb';
+import Visit from '@/lib/models/Visit';
+import Search from '@/lib/models/Search';
 
 function isPrivateIP(ip) {
   return !ip || ip === '::1' || ip === '127.0.0.1' ||
@@ -13,11 +15,9 @@ export async function POST(request) {
     const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
                request.headers.get('x-real-ip') || '';
 
-    // Use native Vercel/Cloudflare headers for geolocation instead of an external API
     let country = request.headers.get('x-vercel-ip-country') || request.headers.get('cf-ipcountry') || '';
     let city = request.headers.get('x-vercel-ip-city') || '';
-    
-    // Fallback URL decoding for Vercel city headers
+
     if (city) {
       try { city = decodeURIComponent(city); } catch {}
     }
@@ -35,53 +35,43 @@ export async function POST(request) {
             country = geo.countryCode || '';
           }
         }
-      } catch (err) {
-        // silently ignore external API failure
-      }
+      } catch {}
     }
 
-    // Extract search terms from Referrer
     let searchQuery = '';
     try {
       if (referrer) {
         const refUrl = new URL(referrer);
         if (refUrl.hostname.includes('google.') || refUrl.hostname.includes('bing.') || refUrl.hostname.includes('yahoo.') || refUrl.hostname.includes('duckduckgo.')) {
-           searchQuery = refUrl.searchParams.get('q') || refUrl.searchParams.get('p') || '';
+          searchQuery = refUrl.searchParams.get('q') || refUrl.searchParams.get('p') || '';
         }
       }
     } catch {}
 
+    await connectDB();
+
     if (searchQuery && searchQuery.trim().length >= 2) {
       const q = searchQuery.toLowerCase().trim();
-      // Record search query in background
-      supabase.from('searches').select('count').eq('query', q).single().then(({ data }) => {
-        if (data) {
-          supabase.from('searches').update({ count: data.count + 1, last_searched: new Date().toISOString() }).eq('query', q);
-        } else {
-          supabase.from('searches').insert([{ query: q, count: 1, last_searched: new Date().toISOString() }]);
-        }
-      }).catch(() => {});
+      Search.findOneAndUpdate(
+        { query: q },
+        { $inc: { count: 1 }, lastSearched: new Date() },
+        { upsert: true }
+      ).catch(() => {});
     }
 
-    // We will insert what matches the `visits` table in create_analytics_tables.sql
-    // If country/city/source columns don't exist yet, this insert will fail.
-    // To ensure the visit is always recorded, we will omit the non-existent columns.
-    const visitData = {
+    await Visit.create({
       page: page || '/',
       referrer: referrer || '',
-      // source: source || '', // ❌ Omitted: 'source' column is missing in DB
-      useragent: userAgent,
-      ip: ip,
-      country: country,
-      city: city
-    };
-    
-    // Attempt the insert. We log errors so they are visible in the terminal.
-    const { error } = await supabase.from('visits').insert([visitData]);
-    if (error) console.error("VISIT INSERT ERROR:", error);
+      userAgent,
+      ip,
+      country,
+      city,
+      source: source || '',
+    });
 
     return NextResponse.json({ success: true });
-  } catch {
+  } catch (err) {
+    console.error('Visit error:', err);
     return NextResponse.json({ error: 'Failed' }, { status: 500 });
   }
 }

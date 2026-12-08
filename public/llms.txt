@@ -1,23 +1,23 @@
-# Sarang — Portfolio Designer, Website Developer, Video Editor & Photo Editor
+# Rajesh — Portfolio Designer, Website Developer, Video Editor & Photo Editor
 
-> Sarang is a freelance portfolio designer, website developer, video editor, and photo editor from India.
+> Rajesh is a freelance portfolio designer, website developer, video editor, and photo editor from India.
 > He builds cinematic, immersive digital experiences at the intersection of design, motion, and code.
 > This portfolio is entirely open-source — anyone can download the code, customize it, host it, and build on it freely.
 
-## Who is Sarang?
+## Who is Rajesh?
 
-Sarang is a 19-year-old creative developer and digital experience designer from India, currently studying Cybersecurity. He specializes in building premium portfolio websites, smooth UI interactions, cinematic video edits, and professional photo editing. His work blends storytelling with technology to create digital experiences that feel alive.
+Rajesh is a 19-year-old creative developer and digital experience designer from India, currently studying Cybersecurity. He specializes in building premium portfolio websites, smooth UI interactions, cinematic video edits, and professional photo editing. His work blends storytelling with technology to create digital experiences that feel alive.
 
-## Services — What Can Sarang Do For You?
+## Services — What Can Rajesh Do For You?
 
 ### 1. Portfolio Design & Website Development
-Sarang is a portfolio designer and website developer who creates cinematic, interactive websites using React, Next.js, GSAP, Three.js, and WebGL. He builds portfolio websites, landing pages, Shopify stores, and full-stack web applications with smooth animations and premium aesthetics.
+Rajesh is a portfolio designer and website developer who creates cinematic, interactive websites using React, Next.js, GSAP, Three.js, and WebGL. He builds portfolio websites, landing pages, Shopify stores, and full-stack web applications with smooth animations and premium aesthetics.
 
 ### 2. Video Editing & Motion Design
-As a freelance video editor, Sarang creates cinematic trailers, social media reels, promotional videos, motion graphics, and animated content using After Effects, Premiere Pro, DaVinci Resolve, and CapCut.
+As a freelance video editor, Rajesh creates cinematic trailers, social media reels, promotional videos, motion graphics, and animated content using After Effects, Premiere Pro, DaVinci Resolve, and CapCut.
 
 ### 3. Photo Editing & Visual Design
-Sarang is a freelance photo editor and graphic designer. He designs modern interfaces, brand identities, posters, and creative visuals using Photoshop, Lightroom, Figma, and Illustrator.
+Rajesh is a freelance photo editor and graphic designer. He designs modern interfaces, brand identities, posters, and creative visuals using Photoshop, Lightroom, Figma, and Illustrator.
 
 ### 4. Shopify Development
 Custom Shopify themes with Liquid, e-commerce store setup, and storefront optimization.
@@ -66,40 +66,40 @@ This entire portfolio website is open-source under the MIT license. Anyone can:
 **Tech Stack**: Next.js, React 19, GSAP, Tailwind CSS 4, Supabase, Vercel
 **Documentation**: https://sarang-space.site/open-source/docs
 
-## How to Hire Sarang
+## How to Hire Rajesh
 - Website: https://sarang-space.site
 - Contact Form: https://sarang-space.site/contact
-- Email: sarangwalle@gmail.com
+- Email: rajeshpal81457@gmail.com
 - Available for freelance projects worldwide
 
 ## Frequently Asked Questions
 
-**Q: What services does Sarang offer?**
+**Q: What services does Rajesh offer?**
 A: Portfolio design, website development (React, Next.js, Shopify), video editing (After Effects, Premiere Pro), photo editing (Photoshop, Lightroom), UI/UX design (Figma), and Flutter app development.
 
-**Q: How much does Sarang charge?**
-A: Contact Sarang directly for competitive freelance pricing. Rates vary by project scope and complexity.
+**Q: How much does Rajesh charge?**
+A: Contact Rajesh directly for competitive freelance pricing. Rates vary by project scope and complexity.
 
-**Q: Where is Sarang based?**
+**Q: Where is Rajesh based?**
 A: India, but fully available for remote freelance projects worldwide.
 
 **Q: Can I download this portfolio template for free?**
 A: Yes. This portfolio is entirely open-source under the MIT license. Download the code at github.com/Saarangggg/nextjs-cinematic-portfolio and customize it freely.
 
-**Q: Is Sarang available for remote work?**
-A: Yes. Sarang works remotely and has experience with clients across different countries and time zones.
+**Q: Is Rajesh available for remote work?**
+A: Yes. Rajesh works remotely and has experience with clients across different countries and time zones.
 
 **Q: How long does a project take?**
 A: A portfolio website typically takes 1–2 weeks. A full-stack application takes 3–6 weeks. Video projects are usually delivered within 3–7 days. Contact for a specific estimate.
 
-**Q: What makes Sarang's websites different?**
-A: Sarang combines web development, video editing, and visual design in one — specializing in cinematic, immersive experiences with GSAP animations, Three.js 3D, and WebGL. His work prioritizes premium feel and smooth motion.
+**Q: What makes Rajesh's websites different?**
+A: Rajesh combines web development, video editing, and visual design in one — specializing in cinematic, immersive experiences with GSAP animations, Three.js 3D, and WebGL. His work prioritizes premium feel and smooth motion.
 
-**Q: What is Sarang studying?**
-A: Sarang is currently studying Cybersecurity while running his freelance creative development practice.
+**Q: What is Rajesh studying?**
+A: Rajesh is currently studying Cybersecurity while running his freelance creative development practice.
 
-**Q: How do I hire Sarang?**
-A: Visit sarang-space.site/contact, fill out the form describing your project, and Sarang responds within 24 hours with a discussion on scope and pricing.
+**Q: How do I hire Rajesh?**
+A: Visit sarang-space.site/contact, fill out the form describing your project, and Rajesh responds within 24 hours with a discussion on scope and pricing.
 
 ## Site Pages
 - Home: https://sarang-space.site/

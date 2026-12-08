@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Cursor     from "./Cursor";
 import Navbar     from "./Navbar";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -24,7 +23,6 @@ export default function PageShell({ children }) {
   return (
     <main>
       <div className="grain-overlay" />
-      <Cursor />
       <Navbar />
       <div className="relative z-10">{children}</div>
     </main>

@@ -33,9 +33,13 @@ export default function AnalyticsAdmin() {
     fetch('/api/analytics/stats')
       .then((r) => {
         if (r.status === 401) { router.push('/admin/login'); return null; }
-        return r.json();
+        return r.json().catch(() => null);
       })
-      .then((data) => { if (data) { setStats(data); setLoading(false); } });
+      .then((data) => {
+        if (data && !data.error) setStats(data);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
 
     // Poll for live active users
     const fetchActive = () => {
@@ -55,6 +59,12 @@ export default function AnalyticsAdmin() {
   if (loading) return (
     <div className="flex items-center justify-center h-64">
       <div className="text-white/20 text-sm">Loading…</div>
+    </div>
+  );
+
+  if (!stats) return (
+    <div className="flex items-center justify-center h-64">
+      <div className="text-white/30 text-sm">Failed to load analytics. Try refreshing the page.</div>
     </div>
   );
 
@@ -203,7 +213,7 @@ export default function AnalyticsAdmin() {
             <tbody>
               {stats.recentVisits?.map((v, i) => {
                 const loc = (v.city || v.country) ? `${v.city ? v.city + ', ' : ''}${v.country || ''}` : '—';
-                const device = getDeviceType(v.useragent || v.user_agent);
+                const device = getDeviceType(v.userAgent || v.useragent || v.user_agent);
                 return (
                 <tr key={i} className="border-b border-white/5 last:border-0 hover:bg-white/2 transition-colors">
                   <td className="py-2.5 text-white/30 text-xs whitespace-nowrap pr-6">

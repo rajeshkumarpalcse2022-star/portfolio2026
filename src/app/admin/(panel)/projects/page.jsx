@@ -87,7 +87,8 @@ export default function ArchiveAdmin() {
         setWorks(sorted);
         setFiltered(sorted);
         setLoading(false);
-      });
+      })
+      .catch(() => setLoading(false));
   };
 
   useEffect(load, [router]);
@@ -101,15 +102,24 @@ export default function ArchiveAdmin() {
     setFiltered(results);
   }, [search, works]);
 
+  const animateIn = () => {
+    requestAnimationFrame(() => {
+      if (formRef.current) {
+        gsap.fromTo(formRef.current, { x: 400, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" });
+      }
+    });
+  };
+
   const openAdd = () => {
     setEditing(null);
     setForm(EMPTY);
+    setSaveError('');
     setShowForm(true);
-    gsap.fromTo(formRef.current, { x: 400, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" });
+    animateIn();
   };
 
   const openEdit = (p) => {
-    setEditing(p.id);
+    setEditing(p._id);
     setForm({
       title:       p.title       || '',
       description: p.description || '',
@@ -125,11 +135,18 @@ export default function ArchiveAdmin() {
       visible:     p.visible     ?? true,
       gallery:     Array.isArray(p.gallery) ? p.gallery : [],
     });
+    setSaveError('');
     setShowForm(true);
-    gsap.fromTo(formRef.current, { x: 400, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: "power3.out" });
+    animateIn();
   };
 
   const closeForm = () => {
+    if (!formRef.current) {
+      setShowForm(false);
+      setEditing(null);
+      setForm(EMPTY);
+      return;
+    }
     gsap.to(formRef.current, {
       x: 400, opacity: 0, duration: 0.4, ease: "power3.in",
       onComplete: () => { setShowForm(false); setEditing(null); setForm(EMPTY); },
@@ -163,33 +180,58 @@ export default function ArchiveAdmin() {
   };
 
   const toggleVisible = async (id, visible) => {
-    await fetch(`/api/works/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ visible: !visible }),
-    });
-    load();
+    try {
+      const res = await fetch(`/api/works/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ visible: !visible }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setSaveError(data.error || 'Failed to update visibility');
+        return;
+      }
+      setSaveError('');
+      load();
+    } catch {
+      setSaveError('Network error — check your connection.');
+    }
   };
 
   const remove = async (id) => {
     if (!confirm('Delete this item from the archive?')) return;
-    await fetch(`/api/works/${id}`, { method: 'DELETE' });
-    load();
+    try {
+      const res = await fetch(`/api/works/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setSaveError(data.error || 'Failed to delete item');
+        return;
+      }
+      setSaveError('');
+      load();
+    } catch {
+      setSaveError('Network error — check your connection.');
+    }
   };
 
   const handleUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setSaveError('');
     try {
       const webpFile = await convertToWebP(file);
       const fd = new FormData();
       fd.append('file', webpFile);
       const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const data = await res.json();
-      if (data.url) setForm(f => ({ ...f, image_url: data.url }));
-    } catch (err) {
-      console.error(err);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.url) {
+        setSaveError(data.error || 'Cover upload failed');
+        return;
+      }
+      setForm(f => ({ ...f, image_url: data.url }));
+    } catch {
+      setSaveError('Cover upload failed — network error');
     } finally {
       setUploading(false);
       e.target.value = '';
@@ -205,19 +247,27 @@ export default function ArchiveAdmin() {
     const toUpload = files.slice(0, remaining);
     if (!toUpload.length) return;
     setGalleryUploading(true);
+    setSaveError('');
     try {
-      const urls = await Promise.all(toUpload.map(async (file) => {
+      const results = await Promise.all(toUpload.map(async (file) => {
         const webpFile = await convertToWebP(file);
         const fd = new FormData();
         fd.append('file', webpFile);
         const res = await fetch('/api/upload', { method: 'POST', body: fd });
-        const data = await res.json();
-        return data.url || null;
+        const data = await res.json().catch(() => ({}));
+        return res.ok ? data.url : null;
       }));
-      const valid = urls.filter(Boolean);
+      const valid = results.filter(Boolean);
+      if (!valid.length) {
+        setSaveError('Gallery upload failed');
+        return;
+      }
+      if (valid.length < toUpload.length) {
+        setSaveError(`Some images failed to upload (${valid.length}/${toUpload.length} added)`);
+      }
       setForm(f => ({ ...f, gallery: [...(f.gallery || []), ...valid] }));
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setSaveError('Gallery upload failed — network error');
     } finally {
       setGalleryUploading(false);
       e.target.value = '';
@@ -257,6 +307,13 @@ export default function ArchiveAdmin() {
         </button>
       </div>
 
+      {/* List-level error (outside the slide-over form) */}
+      {saveError && !showForm && (
+        <div className="mb-6 px-4 py-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs tracking-wide">
+          {saveError}
+        </div>
+      )}
+
       {/* Grid */}
       {loading ? (
         <div className="flex items-center justify-center py-40">
@@ -270,7 +327,7 @@ export default function ArchiveAdmin() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {filtered.map((p) => (
-            <div key={p.id} className="group relative bg-[#111] border border-white/5 rounded-[2rem] overflow-hidden hover:border-white/10 hover:-translate-y-1 transition-all">
+            <div key={p._id} className="group relative bg-[#111] border border-white/5 rounded-[2rem] overflow-hidden hover:border-white/10 hover:-translate-y-1 transition-all">
               <div className="aspect-video relative overflow-hidden bg-black/40">
                 {p.image_url ? (
                   <img src={p.image_url} alt={p.title} className="w-full h-full object-cover opacity-60 group-hover:opacity-80 transition-opacity" />
@@ -285,13 +342,13 @@ export default function ArchiveAdmin() {
                   <button onClick={() => openEdit(p)} className="p-2.5 bg-white/10 backdrop-blur-md rounded-xl hover:bg-white/20 text-white transition-colors">
                     <FiEdit3 size={16} />
                   </button>
-                  <button onClick={() => remove(p.id)} className="p-2.5 bg-red-500/10 backdrop-blur-md rounded-xl hover:bg-red-500/20 text-red-400 transition-colors">
+                  <button onClick={() => remove(p._id)} className="p-2.5 bg-red-500/10 backdrop-blur-md rounded-xl hover:bg-red-500/20 text-red-400 transition-colors">
                     <FiTrash2 size={16} />
                   </button>
                 </div>
 
                 <div className="absolute top-4 left-4">
-                  <button onClick={() => toggleVisible(p.id, p.visible)}
+                  <button onClick={() => toggleVisible(p._id, p.visible)}
                     className={`p-2 rounded-xl backdrop-blur-md border transition-all ${p.visible ? "bg-green-500/10 border-green-500/20 text-green-400" : "bg-white/5 border-white/10 text-white/20"}`}>
                     {p.visible ? <FiEye size={14} /> : <FiEyeOff size={14} />}
                   </button>

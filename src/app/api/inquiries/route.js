@@ -1,24 +1,23 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
-import { jwtVerify } from 'jose';
-import { supabase } from '@/lib/supabase';
+import connectDB from '@/lib/mongodb';
+import Inquiry from '@/lib/models/Inquiry';
+import { isAdmin } from '@/lib/auth';
 
-async function isAdmin() {
-  const store = await cookies();
-  const token = store.get('admin_token')?.value;
-  if (!token) return false;
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    await jwtVerify(token, secret);
-    return true;
-  } catch {
-    return false;
-  }
+export async function GET() {
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  await connectDB();
+  const inquiries = await Inquiry.find().sort({ createdAt: -1 }).lean();
+  return NextResponse.json(inquiries);
 }
 
-export async function GET(request) {
-  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  
-  const { data: inquiries } = await supabase.from('inquiries').select('*').order('created_at', { ascending: false });
-  return NextResponse.json(inquiries || []);
+export async function POST(request) {
+  const body = await request.json().catch(() => ({}));
+  await connectDB();
+  const inquiry = await Inquiry.create({
+    name: body.name || '',
+    email: body.email || '',
+    message: body.message || '',
+    ip: body.ip || '',
+  });
+  return NextResponse.json(inquiry, { status: 201 });
 }

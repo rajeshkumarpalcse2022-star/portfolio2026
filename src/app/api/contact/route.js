@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
-import { Resend } from 'resend';
-import { supabase } from '@/lib/supabase';
-
-const resend = new Resend(process.env.RESEND_API_KEY);
+import connectDB from '@/lib/mongodb';
+import Inquiry from '@/lib/models/Inquiry';
+import { getMailer, fromAddress } from '@/lib/mailer';
 
 const DAILY_LIMIT = 3;
 
@@ -21,16 +20,12 @@ export async function POST(request) {
     return NextResponse.json({ error: 'All fields are required' }, { status: 400 });
   }
 
-  // ── Rate limit: max 3 per IP per day ──────────────────────────
   const ip = getIP(request);
   const dayStart = new Date();
   dayStart.setHours(0, 0, 0, 0);
 
-  const { count } = await supabase
-    .from('inquiries')
-    .select('*', { count: 'exact', head: true })
-    .eq('ip', ip)
-    .gte('created_at', dayStart.toISOString());
+  await connectDB();
+  const count = await Inquiry.countDocuments({ ip, createdAt: { $gte: dayStart } });
 
   if (count >= DAILY_LIMIT) {
     return NextResponse.json(
@@ -40,15 +35,19 @@ export async function POST(request) {
   }
 
   try {
-    // Save to Supabase (include ip for rate limiting)
-    const { error: dbError } = await supabase.from('inquiries').insert([{ name, email, message, ip }]);
-    if (dbError) {
-      console.error('Supabase insert error:', dbError);
-    }
+    await Inquiry.create({ name, email, message, ip });
+  } catch (err) {
+    console.error('Inquiry insert error:', err);
+  }
 
-    // Send email
-    const { data, error: emailError } = await resend.emails.send({
-      from: 'Portfolio Contact <support@sarang-space.site>',
+  const mailer = getMailer();
+  if (!mailer) {
+    return NextResponse.json({ success: true, warning: 'Saved but email not configured' });
+  }
+
+  try {
+    await mailer.sendMail({
+      from: fromAddress(),
       to: process.env.ADMIN_EMAIL,
       replyTo: email,
       subject: `New message from ${name}`,
@@ -65,14 +64,9 @@ export async function POST(request) {
       `,
     });
 
-    if (emailError) {
-      console.error('Resend error:', emailError);
-      return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
-    }
-
     return NextResponse.json({ success: true });
   } catch (err) {
-    console.error('Resend error:', err);
-    return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
+    console.error('Contact email error:', err);
+    return NextResponse.json({ success: true, warning: 'Saved but email failed' });
   }
 }

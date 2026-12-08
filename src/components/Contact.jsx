@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SECTION, COUNTRIES as COUNTRY_LIST } from "@/app/contact/content";
+import { SECTION } from "@/app/contact/content";
+import { useContactContent } from "@/hooks/useContactContent";
+import RichText from "./RichText";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -11,12 +13,20 @@ const boxInput =
 
 export default function Contact({ standalone = false }) {
   const ref = useRef(null);
+  const contactContent = useContactContent();
+  const COUNTRY_LIST = contactContent.countries;
   const [form, setForm] = useState({ name: '', contact: '', reason: '' });
   const [contactType, setContactType] = useState('email'); // 'email' | 'phone'
   const [selectedCC, setSelectedCC] = useState(COUNTRY_LIST[0]); // default India
   const [showCCPicker, setShowCCPicker] = useState(false);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [status, setStatus] = useState('idle');
+
+  useEffect(() => {
+    if (COUNTRY_LIST?.[0] && (!selectedCC || !COUNTRY_LIST.find((c) => c.code === selectedCC.code))) {
+      setSelectedCC(COUNTRY_LIST[0]);
+    }
+  }, [COUNTRY_LIST, selectedCC]);
 
   // Determine if the contact field looks like an email or a phone
   const handleContactChange = (e) => {
@@ -38,7 +48,7 @@ export default function Contact({ standalone = false }) {
       const fullNumber = selectedCC.code + phoneNumber;
       const myNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919999999999';
       const msg = encodeURIComponent(
-        `Hi Sarang! My name is ${form.name}.\n\nReason: ${form.reason}\n\nMy number: +${fullNumber}`
+        `Hi Rajesh! My name is ${form.name}.\n\nReason: ${form.reason}\n\nMy number: +${fullNumber}`
       );
       window.open(`https://wa.me/${myNumber}?text=${msg}`, '_blank');
       return;
@@ -95,7 +105,7 @@ export default function Contact({ standalone = false }) {
       className="relative min-h-screen flex flex-col justify-center px-10 md:px-20 pt-24 md:pt-20 pb-24"
     >
       <p className="contact-label text-[10px] text-[#ff6b1a] tracking-[0.5em] uppercase mb-12 font-medium">
-        {SECTION.label}
+        {contactContent.label || SECTION.label}
       </p>
 
       <div className="flex flex-col md:flex-row items-stretch gap-0 w-full max-w-7xl min-h-[65vh]">
@@ -266,8 +276,10 @@ export default function Contact({ standalone = false }) {
             <span className="block text-white">something</span>
             <span className="block ghost-orange">cool.</span>
           </h2>
-          <p className="contact-label mt-6 text-white/20 text-sm font-light leading-relaxed text-right">
-            Got a project in mind?<br />Drop your details and I'll get back to you.
+          <p className="contact-label mt-6 text-white/40 text-sm font-light leading-relaxed text-right">
+            <RichText text="Got a ***project*** in mind?" />
+            <br />
+            <RichText text="Drop your details and I'll ***get back to you***." />
           </p>
         </div>
 

@@ -231,11 +231,12 @@ class Media {
       text: this.text, textColor: this.textColor, font: this.font
     });
   }
-  update(scroll, direction) {
+  update(scroll, direction, canWrap = true) {
     if (this.video && this.video.readyState >= 2) {
       this.texture.needsUpdate = true;
     }
-    this.plane.position.x = this.x - scroll.current - this.extra;
+    const centerOffset = canWrap ? 0 : ((this.length - 1) * this.width) / 2;
+    this.plane.position.x = this.x - centerOffset - scroll.current - this.extra;
     const x = this.plane.position.x;
     const H = this.viewport.width / 2;
     if (this.bend === 0) {
@@ -261,11 +262,11 @@ class Media {
     const viewportOffset = this.viewport.width / 2;
     this.isBefore = this.plane.position.x + planeOffset < -viewportOffset;
     this.isAfter = this.plane.position.x - planeOffset > viewportOffset;
-    if (direction === 'right' && this.isBefore) {
+    if (canWrap && direction === 'right' && this.isBefore) {
       this.extra -= this.widthTotal;
       this.isBefore = this.isAfter = false;
     }
-    if (direction === 'left' && this.isAfter) {
+    if (canWrap && direction === 'left' && this.isAfter) {
       this.extra += this.widthTotal;
       this.isBefore = this.isAfter = false;
     }
@@ -331,7 +332,7 @@ class App {
   }
   createMedias(items, bend = 1, textColor, borderRadius, font) {
     const galleryItems = items || [];
-    this.mediasImages = galleryItems.concat(galleryItems);
+    this.mediasImages = galleryItems;
     this.medias = this.mediasImages.map((data, index) => {
       return new Media({
         geometry: this.planeGeometry, gl: this.gl, image: data.image,
@@ -341,6 +342,15 @@ class App {
         scaleMultiplier: this.scaleMultiplier
       });
     });
+    this.updateWrapMode();
+  }
+  updateWrapMode() {
+    if (!this.medias || !this.medias.length || !this.viewport || !this.viewport.width) {
+      this.canWrap = false;
+      return;
+    }
+    const m = this.medias[0];
+    this.canWrap = m.widthTotal >= this.viewport.width + m.width;
   }
   onTouchDown(e) {
     this.isDown = true;
@@ -387,8 +397,7 @@ class App {
       }
     }
     if (closest) {
-      const originalLen = this.medias.length / 2;
-      const idx = closest.index % originalLen;
+      const idx = closest.index;
       this.onItemClick(idx);
     }
   }
@@ -409,7 +418,11 @@ class App {
   scrollToIndex(index) {
     if (!this.medias || !this.medias[0]) return;
     const width = this.medias[0].width;
-    this.scroll.target = width * index;
+    if (this.canWrap) {
+      this.scroll.target = width * index;
+    } else {
+      this.scroll.target = 0;
+    }
   }
   onResize() {
     this.screen = { width: this.container.clientWidth, height: this.container.clientHeight };
@@ -421,13 +434,19 @@ class App {
     this.viewport = { width, height };
     if (this.medias) {
       this.medias.forEach(media => media.onResize({ screen: this.screen, viewport: this.viewport }));
+      this.updateWrapMode();
     }
   }
   update() {
+    if (!this.canWrap && this.medias && this.medias.length) {
+      const half = ((this.medias.length - 1) * this.medias[0].width) / 2;
+      if (this.scroll.target > half) this.scroll.target = half;
+      if (this.scroll.target < -half) this.scroll.target = -half;
+    }
     this.scroll.current = lerp(this.scroll.current, this.scroll.target, this.scroll.ease);
     const direction = this.scroll.current > this.scroll.last ? 'right' : 'left';
     if (this.medias) {
-      this.medias.forEach(media => media.update(this.scroll, direction));
+      this.medias.forEach(media => media.update(this.scroll, direction, this.canWrap));
     }
     this.renderer.render({ scene: this.scene, camera: this.camera });
     this.scroll.last = this.scroll.current;

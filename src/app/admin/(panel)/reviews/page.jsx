@@ -10,6 +10,7 @@ export default function ReviewsAdmin() {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const router = useRouter();
 
   const load = () => {
@@ -19,10 +20,11 @@ export default function ReviewsAdmin() {
         if (!r.ok) return null;
         try { return await r.json(); } catch { return null; }
       })
-      .then((data) => { 
-        setReviews(data || []); 
-        setLoading(false); 
-      });
+      .then((data) => {
+        setReviews(data || []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   };
 
   useEffect(load, [router]);
@@ -30,30 +32,61 @@ export default function ReviewsAdmin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    await fetch('/api/reviews', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
-    });
-    setForm(EMPTY_FORM);
-    setShowForm(false);
-    load();
-    setSaving(false);
+    setError('');
+    try {
+      const res = await fetch('/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || 'Failed to save review');
+        return;
+      }
+      setForm(EMPTY_FORM);
+      setShowForm(false);
+      load();
+    } catch {
+      setError('Network error — check your connection.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const toggle = async (id, approved) => {
-    await fetch(`/api/reviews/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ approved: !approved }),
-    });
-    load();
+    try {
+      const res = await fetch(`/api/reviews/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ approved: !approved }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || 'Failed to update review');
+        return;
+      }
+      setError('');
+      load();
+    } catch {
+      setError('Network error — check your connection.');
+    }
   };
 
   const remove = async (id) => {
     if (!confirm('Delete this review?')) return;
-    await fetch(`/api/reviews/${id}`, { method: 'DELETE' });
-    load();
+    try {
+      const res = await fetch(`/api/reviews/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || 'Failed to delete review');
+        return;
+      }
+      setError('');
+      load();
+    } catch {
+      setError('Network error — check your connection.');
+    }
   };
 
   const field = (key) => ({
@@ -77,6 +110,12 @@ export default function ReviewsAdmin() {
           {showForm ? 'Cancel' : '+ Add Review'}
         </button>
       </div>
+
+      {error && (
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-xl px-4 py-3 mb-6">
+          {error}
+        </div>
+      )}
 
       {showForm && (
         <form onSubmit={handleSubmit} className="bg-[#111] border border-white/5 rounded-2xl p-6 mb-8">

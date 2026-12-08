@@ -13,6 +13,7 @@ export default function InquiriesAdmin() {
   const [emailFile, setEmailFile] = useState(null);
   const [sending, setSending] = useState(false);
   const [sendResult, setSendResult] = useState('');
+  const [error, setError] = useState('');
 
   const load = () => {
     fetch('/api/inquiries')
@@ -21,27 +22,48 @@ export default function InquiriesAdmin() {
         if (!r.ok) return null;
         try { return await r.json(); } catch { return null; }
       })
-      .then((data) => { 
-        setInquiries(data || []); 
-        setLoading(false); 
-      });
+      .then((data) => {
+        setInquiries(data || []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
   };
 
   useEffect(load, [router]);
 
   const toggleRead = async (id, currentReadStatus) => {
-    await fetch(`/api/inquiries/${id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ read: !currentReadStatus }),
-    });
-    load();
+    setError('');
+    try {
+      const res = await fetch(`/api/inquiries/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ read: !currentReadStatus }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || 'Failed to update inquiry');
+        return;
+      }
+      load();
+    } catch {
+      setError('Network error — check your connection.');
+    }
   };
 
   const remove = async (id) => {
     if (!confirm('Delete this inquiry?')) return;
-    await fetch(`/api/inquiries/${id}`, { method: 'DELETE' });
-    load();
+    setError('');
+    try {
+      const res = await fetch(`/api/inquiries/${id}`, { method: 'DELETE' });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setError(data.error || 'Failed to delete inquiry');
+        return;
+      }
+      load();
+    } catch {
+      setError('Network error — check your connection.');
+    }
   };
 
   const openCompose = (to = '') => {
@@ -96,6 +118,12 @@ export default function InquiriesAdmin() {
           Compose Email
         </button>
       </div>
+
+      {error && (
+        <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-sm rounded-xl px-4 py-3 mb-6">
+          {error}
+        </div>
+      )}
 
       {/* Compose Modal */}
       {composeTo !== null && (
@@ -168,7 +196,7 @@ export default function InquiriesAdmin() {
       ) : (
         <div className="space-y-4">
           {inquiries.map((inq) => (
-            <div key={inq.id} className={`bg-[#111] border ${inq.read ? 'border-white/5 opacity-60' : 'border-[#ff6b1a]/30'} rounded-2xl p-6 transition-all`}>
+            <div key={inq._id} className={`bg-[#111] border ${inq.read ? 'border-white/5 opacity-60' : 'border-[#ff6b1a]/30'} rounded-2xl p-6 transition-all`}>
               <div className="flex items-start justify-between gap-4 mb-3">
                 <div>
                   <p className="text-white font-medium text-sm">{inq.name}</p>
@@ -181,7 +209,7 @@ export default function InquiriesAdmin() {
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   <button
-                    onClick={() => toggleRead(inq.id, inq.read)}
+                    onClick={() => toggleRead(inq._id, inq.read)}
                     className={`text-xs px-3 py-1 rounded-full border transition-colors ${
                       inq.read
                         ? 'border-white/10 text-white/30 hover:border-white/30 hover:text-white'
@@ -191,7 +219,7 @@ export default function InquiriesAdmin() {
                     {inq.read ? 'Mark Unread' : 'Mark Read'}
                   </button>
                   <button
-                    onClick={() => remove(inq.id)}
+                    onClick={() => remove(inq._id)}
                     className="text-xs text-white/20 hover:text-red-400 transition-colors px-2 py-1"
                   >
                     Delete
@@ -200,7 +228,7 @@ export default function InquiriesAdmin() {
               </div>
               <p className="text-white/80 text-sm leading-relaxed whitespace-pre-wrap mt-4">{inq.message}</p>
               <p className="text-white/20 text-xs mt-4">
-                {new Date(inq.created_at).toLocaleString('en-US', { 
+                {new Date(inq.createdAt || inq.created_at).toLocaleString('en-US', { 
                   year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' 
                 })}
               </p>

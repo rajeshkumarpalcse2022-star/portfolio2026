@@ -1,25 +1,26 @@
-import { supabase } from '@/lib/supabase';
 import { NextResponse } from 'next/server';
+import connectDB from '@/lib/mongodb';
+import Setting from '@/lib/models/Setting';
 
 export async function POST(req) {
   try {
     const { sessionId } = await req.json();
     if (!sessionId) return NextResponse.json({ success: false }, { status: 400 });
 
-    const { data } = await supabase
-      .from('settings')
-      .select('value')
-      .eq('key', 'active_sessions')
-      .single();
-
-    if (data?.value && data.value[sessionId]) {
-      const sessions = data.value;
+    await connectDB();
+    const doc = await Setting.findOne({ key: 'active_sessions' }).lean();
+    if (doc?.value && doc.value[sessionId]) {
+      const sessions = { ...doc.value };
       delete sessions[sessionId];
-      await supabase.from('settings').upsert({ key: 'active_sessions', value: sessions });
+      await Setting.findOneAndUpdate(
+        { key: 'active_sessions' },
+        { key: 'active_sessions', value: sessions },
+        { upsert: true }
+      );
     }
 
     return NextResponse.json({ success: true });
-  } catch (e) {
+  } catch {
     return NextResponse.json({ success: false }, { status: 500 });
   }
 }

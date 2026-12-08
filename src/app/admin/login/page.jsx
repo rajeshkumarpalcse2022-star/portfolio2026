@@ -13,16 +13,22 @@ export default function AdminLogin() {
     setLoading(true);
     setError('');
 
-    const res = await fetch('/api/admin/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    });
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
 
-    if (res.ok) {
-      router.push('/admin');
-    } else {
-      setError('Invalid password. Try again.');
+      if (res.ok) {
+        router.push('/admin');
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      setError(data.error || 'Invalid password. Try again.');
+    } catch {
+      setError('Network error — check your connection.');
+    } finally {
       setLoading(false);
     }
   };
@@ -31,7 +37,7 @@ export default function AdminLogin() {
     <div className="admin-cursor min-h-screen bg-[#080808] flex items-center justify-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-10 text-center">
-          <span className="text-[#ff6b1a] font-black text-3xl tracking-tight">Sarang</span>
+          <span className="text-[#ff6b1a] font-black text-3xl tracking-tight">Rajesh</span>
           <p className="text-white/30 text-sm mt-2">Admin Panel</p>
         </div>
 
