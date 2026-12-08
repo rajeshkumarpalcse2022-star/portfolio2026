@@ -67,8 +67,9 @@ export async function DELETE() {
 
     if (doc?.resume_url) {
       try {
-        const match = doc.resume_url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[a-z]+)?$/i);
+        const match = doc.resume_url.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\?[^\s]*)?$/i);
         if (match) {
+          // raw public_ids keep the extension (e.g. portfolio/resumes/resume-123.pdf)
           await cloudinary.uploader.destroy(match[1], { resource_type: 'raw' });
         }
       } catch {}

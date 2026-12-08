@@ -106,7 +106,7 @@ export default function ResumeAdmin() {
             </div>
             <div className="shrink-0 flex gap-2">
               <a
-                href={resume.resume_url}
+                href="/api/resume/view"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-widest bg-white/5 text-white/50 hover:bg-[#ff6b1a]/10 hover:text-[#ff6b1a] border border-white/5 hover:border-[#ff6b1a]/20 transition-all"

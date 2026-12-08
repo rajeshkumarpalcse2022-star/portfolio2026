@@ -1,16 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import gsap from "gsap";
-import ProfileCard from "@/components/ProfileCard";
+import Lanyard from "@/components/Lanyard";
 import RichText from "@/components/RichText";
-import { SECTION, HEADING, ABOUT_PAGE, RESUME_URL, TECH, CREATIVE, EXPERIENCE } from "@/app/about/content";
+import { SECTION, HEADING, ABOUT_PAGE, TECH, CREATIVE, EXPERIENCE } from "@/app/about/content";
 import { getIcon } from "@/lib/iconMap";
 
 export default function AboutPage() {
   const ref = useRef(null);
-  const router = useRouter();
   const [about, setAbout] = useState(null);
 
   useEffect(() => {
@@ -33,7 +32,6 @@ export default function AboutPage() {
     : ABOUT_PAGE;
 
   const heading = about?.heading?.line1 ? about.heading : HEADING;
-  const resumeUrl = about?.resume_url || RESUME_URL;
   const techList = about?.tech?.length
     ? about.tech.map((t) => ({ name: t.name, icon: getIcon(t.icon) || (() => null) }))
     : TECH;
@@ -84,18 +82,8 @@ export default function AboutPage() {
           <span className="block ghost text-[0.6em] leading-[1.3] mt-2">{heading.line3}</span>
         </h1>
 
-        <div className="ap-card flex justify-center my-6">
-          <ProfileCard
-            name="Rajesh"
-            title="Creative Developer & Designer"
-            handle="rajesh"
-            avatarUrl="/photo/Rajesh.png"
-            miniAvatarUrl="/photo/Rajesh.png"
-            showUserInfo={true}
-            enableTilt={false}
-            enableMobileTilt={false}
-            onContactClick={() => router.push("/contact")}
-          />
+        <div className="ap-card flex justify-center my-6 h-[440px] w-full">
+          <Lanyard frontImage="/photo/portfolio2026.jpeg" size={0.65} />
         </div>
 
         {blocks.map((block, i) =>
@@ -120,15 +108,13 @@ export default function AboutPage() {
           )
         )}
 
-        <a
-          href={resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+        <Link
+          href="/resume"
           className="ap-bio self-start inline-flex items-center gap-2 px-5 py-2.5 border border-[#ff6b1a]/30 text-[#ff6b1a] text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-[#ff6b1a] hover:text-black transition-colors duration-300 mb-7"
         >
           View Resume
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-        </a>
+        </Link>
 
         {/* Skills horizontal scroll */}
         <div className="space-y-4">
@@ -171,19 +157,9 @@ export default function AboutPage() {
         
         {/* Top: Card and Bio Grid */}
         <div className="grid grid-cols-[1fr_1.1fr] gap-16 items-start">
-          {/* Left: Interactive Studio Card (Sticky) */}
-          <div className="ap-card flex justify-center items-start sticky top-[15vh]">
-            <ProfileCard
-              name="Rajesh"
-              title="Creative Developer & Designer"
-              handle="rajesh"
-              avatarUrl="/photo/Rajesh.png"
-              miniAvatarUrl="/photo/Rajesh.png"
-              showUserInfo={true}
-              enableTilt={true}
-              enableMobileTilt={false}
-              onContactClick={() => router.push("/contact")}
-            />
+          {/* Left: Hanging Lanyard Card (Sticky) */}
+          <div className="ap-card flex justify-center items-start sticky top-[15vh] h-[620px] w-full">
+            <Lanyard frontImage="/photo/portfolio2026.jpeg" size={0.65} />
           </div>
 
           {/* Right: Text Info */}
@@ -219,12 +195,12 @@ export default function AboutPage() {
                 )
               )}
             </div>
-            <a href={resumeUrl} target="_blank" rel="noopener noreferrer"
+            <Link href="/resume"
               className="ap-bio inline-flex items-center gap-2 px-6 py-3 border border-[#ff6b1a]/30 text-[#ff6b1a] text-[10px] font-bold uppercase tracking-widest rounded-full hover:bg-[#ff6b1a] hover:text-black transition-colors duration-300"
             >
               View Resume
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
-            </a>
+            </Link>
           </div>
         </div>
 
