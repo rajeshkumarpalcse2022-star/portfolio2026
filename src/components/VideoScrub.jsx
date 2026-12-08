@@ -5,20 +5,13 @@ export default function VideoScrub() {
   const fwdRef = useRef(null);
   const revRef = useRef(null);
   const [mounted, setMounted] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    const isPhone = window.innerWidth <= 480;
-    setIsMobile(isPhone);
     setMounted(true);
-
-    const checkMobile = () => setIsMobile(window.innerWidth <= 480);
-    window.addEventListener('resize', checkMobile, { passive: true });
-    return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
   useEffect(() => {
-    if (!mounted || isMobile) return; // Skip if not mounted or on mobile
+    if (!mounted) return; // Skip until mounted
 
     const fwd = fwdRef.current;
     const rev = revRef.current;
@@ -208,102 +201,7 @@ export default function VideoScrub() {
       fwd.removeEventListener("ended", onFwdEnded);
       rev.removeEventListener("ended", onRevEnded);
     };
-  }, [isMobile, mounted]);
-
-  const SECTION_IMAGES = [
-    { id: null,              src: '/photo/hero.webp'    }, // default / hero
-    { id: 'about-section',  src: '/photo/about.webp'   },
-    { id: 'work-section',   src: '/photo/project.webp' },
-    { id: 'contact-section', src: '/photo/contact.webp' },
-  ];
-
-  // Mobile scroll-driven state — updated directly via RAF, no React re-renders
-  const mobileLayersRef = useRef([]); // refs to the bg divs, updated imperatively
-
-  useEffect(() => {
-    if (!isMobile) return;
-
-    const TRANSITION_ZONE = 0.35; // fraction of section height used for transition
-
-    const getIndex = () => {
-      const scrollY = window.scrollY;
-      const vh = window.innerHeight;
-      for (let i = SECTION_IMAGES.length - 1; i >= 1; i--) {
-        const el = document.getElementById(SECTION_IMAGES[i].id);
-        if (el && scrollY + vh * 0.5 >= el.offsetTop) return i;
-      }
-      return 0;
-    };
-
-    const getProgress = (idx) => {
-      // How far into the NEXT section's transition zone are we?
-      const nextIdx = idx + 1;
-      if (nextIdx >= SECTION_IMAGES.length) return 0;
-      const nextEl = document.getElementById(SECTION_IMAGES[nextIdx].id);
-      if (!nextEl) return 0;
-      const sectionTop = nextEl.offsetTop;
-      const zone = nextEl.offsetHeight * TRANSITION_ZONE;
-      const scrollY = window.scrollY;
-      const vh = window.innerHeight;
-      const rel = (scrollY + vh * 0.5) - (sectionTop - zone);
-      return Math.max(0, Math.min(1, rel / zone));
-    };
-
-    let rafId = null;
-    let lastIdx = 0;
-    let lastProg = 0;
-
-    const frame = () => {
-      rafId = requestAnimationFrame(frame);
-      const idx  = getIndex();
-      const prog = getProgress(idx); // 0→1 as next section approaches
-
-      if (idx === lastIdx && Math.abs(prog - lastProg) < 0.001) return;
-      lastIdx  = idx;
-      lastProg = prog;
-
-      const layers = mobileLayersRef.current;
-      if (!layers.length) return;
-
-      // Current section image: sits at 0, slides up as next section comes in
-      const curLayer = layers[idx];
-      const nxtLayer = layers[idx + 1];
-
-      // Lazy-load bg image when layer is about to become visible
-      const lazyLoad = (l) => {
-        if (l && !l.style.backgroundImage && l.dataset.bg) {
-          l.style.backgroundImage = `url(${l.dataset.bg})`;
-        }
-      };
-      if (curLayer) lazyLoad(curLayer);
-      if (nxtLayer) lazyLoad(nxtLayer);
-
-      // Reset all layers
-      layers.forEach((l, i) => {
-        if (!l) return;
-        if (i === idx) {
-          l.style.transform = `translateY(${-(prog * 8)}%)`;
-          l.style.opacity   = `${1 - prog * 0.6}`;
-          l.style.zIndex    = '1';
-        } else if (i === idx + 1 && nxtLayer) {
-          l.style.transform = `translateY(${(1 - prog) * 100}%)`;
-          l.style.opacity   = `${0.4 + prog * 0.6}`;
-          l.style.zIndex    = '2';
-        } else if (i < idx) {
-          l.style.transform = 'translateY(-8%)';
-          l.style.opacity   = '0';
-          l.style.zIndex    = '0';
-        } else {
-          l.style.transform = 'translateY(100%)';
-          l.style.opacity   = '0';
-          l.style.zIndex    = '0';
-        }
-      });
-    };
-
-    rafId = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(rafId);
-  }, [isMobile, mounted]);
+  }, [mounted]);
 
   // Never render on server — eliminates SSR/client hydration mismatch
   if (!mounted) {
@@ -328,37 +226,7 @@ export default function VideoScrub() {
   const cls = "absolute inset-0 w-full h-full object-cover";
   const sty = { willChange: "transform", transform: "translateZ(0)" };
 
-  // Phone: scroll-driven parallax swipe — image moves WITH finger in real time
-  if (isMobile) {
-    return (
-      <div className="fixed inset-0 z-0 overflow-hidden bg-[#0a0a0a]">
-        {SECTION_IMAGES.map((sec, i) => (
-          <div
-            key={sec.src}
-            ref={el => {
-              mobileLayersRef.current[i] = el;
-              // Only eagerly load hero; others get src set lazily on first show
-              if (el && i === 0) el.style.backgroundImage = `url(${sec.src})`;
-            }}
-            className="absolute inset-0 w-full h-full"
-            data-bg={sec.src}
-            style={{
-              backgroundSize: 'cover',
-              backgroundPosition: 'center top',
-              transform: i === 0 ? 'translateY(0%)' : 'translateY(100%)',
-              opacity: i === 0 ? 1 : 0,
-              willChange: 'transform, opacity',
-            }}
-          />
-        ))}
-        <div className="absolute inset-0 bg-black/45 z-10" />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/10 to-transparent z-10" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/25 z-10" />
-      </div>
-    );
-  }
-
-  // Desktop: Full scroll-scrubbing video experience
+  // Full scroll-scrubbing video experience (all screen sizes)
   return (
     <div className="fixed inset-0 z-0 bg-[#0a0a0a]">
       <video ref={fwdRef} src="/videos/optimized.mp4" poster="/photo/hero.webp"
